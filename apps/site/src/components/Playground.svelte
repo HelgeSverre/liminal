@@ -29,8 +29,8 @@
   const MIN_TEXTAREA_HEIGHT = MIN_LINES * LINE_HEIGHT + VPAD;
 
   let textareaEl: HTMLTextAreaElement | null = $state(null);
-  let source = $state(initialSource);
-  let currentName = $state(initialName);
+  let source = $state(untrack(() => initialSource));
+  let currentName = $state(untrack(() => initialName));
   let menuOpen = $state(false);
   let frames: Frame[] = $state([]);
   let frameIndex = $state(0);
