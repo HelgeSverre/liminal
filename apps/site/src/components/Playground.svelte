@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import { parse, simulate, evaluate } from "liminal";
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
@@ -7,6 +7,12 @@
   export let initialSource = "";
   export let examples: { name: string; source: string }[] = [];
 
+  const MIN_LINES = 20;
+  const LINE_HEIGHT = 19.5;
+  const VPAD = 28;
+  const MIN_TEXTAREA_HEIGHT = MIN_LINES * LINE_HEIGHT + VPAD;
+
+  let textareaEl: HTMLTextAreaElement | null = null;
   let source = initialSource;
   let frames: Frame[] = [];
   let frameIndex = 0;
@@ -69,7 +75,20 @@
     source = src;
     frames = [];
     frameIndex = 0;
+    void resizeTextarea();
   }
+
+  async function resizeTextarea() {
+    await tick();
+    if (!textareaEl) return;
+    textareaEl.style.height = "auto";
+    const desired = Math.max(textareaEl.scrollHeight, MIN_TEXTAREA_HEIGHT);
+    textareaEl.style.height = desired + "px";
+  }
+
+  onMount(() => {
+    void resizeTextarea();
+  });
 
   $: if (source) {
     stop();
@@ -106,8 +125,8 @@
       <div class="label" style="margin-bottom: 8px;">source.lim</div>
       <textarea
         bind:value={source}
+        bind:this={textareaEl}
         spellcheck="false"
-        rows="14"
         disabled={playing}
       ></textarea>
       {#if parseErrors.length > 0}
@@ -219,12 +238,12 @@
     color: var(--ink-3);
   }
   .grid-host {
-    min-height: 500px;
+    min-height: 418px;
     display: flex;
   }
   .grid-host :global(.grid-wrap) {
     flex: 1;
-    min-height: 500px;
+    min-height: 418px;
   }
   textarea {
     font-family: var(--mono);
@@ -244,7 +263,7 @@
     width: 100%;
     resize: vertical;
     outline: none;
-    min-height: 500px;
+    min-height: 418px;
     white-space: pre;
     tab-size: 4;
   }
