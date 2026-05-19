@@ -105,7 +105,10 @@
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: 1ch 19.5px;
-    background-position: 38px 14px;
+    /* Anchor the grid to the first content cell of the table.
+       Measured: padding-left (16) + gutter td (28, includes its right padding
+       under border-collapse) = 44. Top padding (14). */
+    background-position: 44px 14px;
     border: 1px solid var(--rule);
     padding: 14px 16px;
     font-family: var(--mono);

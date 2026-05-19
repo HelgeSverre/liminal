@@ -14,7 +14,7 @@
   --accent-soft: rgba(234, 88, 12, 0.1);
   --accent-mid: rgba(234, 88, 12, 0.22);
   --accent-ring: rgba(234, 88, 12, 0.35);
-  --grid-line: rgba(10, 10, 10, 0.035);
+  --grid-line: rgba(10, 10, 10, 0.09);
   --selection-bg: rgba(234, 88, 12, 0.2);
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -38,7 +38,7 @@
     --accent-soft: rgba(251, 146, 60, 0.14);
     --accent-mid: rgba(251, 146, 60, 0.28);
     --accent-ring: rgba(251, 146, 60, 0.45);
-    --grid-line: rgba(250, 250, 250, 0.04);
+    --grid-line: rgba(250, 250, 250, 0.10);
     --selection-bg: rgba(251, 146, 60, 0.28);
     --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
@@ -58,7 +58,7 @@
   --accent-soft: rgba(251, 146, 60, 0.14);
   --accent-mid: rgba(251, 146, 60, 0.28);
   --accent-ring: rgba(251, 146, 60, 0.45);
-  --grid-line: rgba(250, 250, 250, 0.04);
+  --grid-line: rgba(250, 250, 250, 0.08);
   --selection-bg: rgba(251, 146, 60, 0.28);
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
