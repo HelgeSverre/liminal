@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick } from "svelte";
+  import { onDestroy, onMount, tick, untrack } from "svelte";
   import { parse, simulate, evaluate } from "liminal";
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
@@ -164,9 +164,11 @@
 
   $effect(() => {
     source;
-    stop();
-    frames = [];
-    frameIndex = 0;
+    untrack(() => {
+      stop();
+      frames = [];
+      frameIndex = 0;
+    });
   });
 
   const currentFrame = $derived(frames[frameIndex] ?? null);
@@ -182,10 +184,12 @@
 
   $effect(() => {
     speed;
-    if (playing) {
-      stop();
-      play();
-    }
+    untrack(() => {
+      if (playing) {
+        stop();
+        play();
+      }
+    });
   });
 </script>
 
