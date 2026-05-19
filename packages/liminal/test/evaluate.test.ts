@@ -13,16 +13,28 @@ describe("evaluate", () => {
     expect(result.output.stdout).toEqual(["hello, liminal"]);
   });
 
-  it("arithmetic runs bottom-up after falling", () => {
-    const result = run(ex("arithmetic.lim"));
-    expect(result.output.errors).toEqual([]);
-    expect(result.output.stdout).toEqual(["42"]);
-  });
-
   it("gravity preserves source order via bottom-up execution", () => {
     const result = run(ex("gravity.lim"));
     expect(result.output.errors).toEqual([]);
     expect(result.output.stdout).toEqual(["one", "two", "three"]);
+  });
+
+  it("pythagoras chains arithmetic across statements", () => {
+    const result = run(ex("pythagoras.lim"));
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["25"]);
+  });
+
+  it("concat builds a string from bound variables", () => {
+    const result = run(ex("concat.lim"));
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["hello,world"]);
+  });
+
+  it("grid-letter assembles a word from @[r,c] lookups", () => {
+    const result = run(ex("grid-letter.lim"));
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["hi"]);
   });
 
   it("drift carries a piece into a valid landing position", () => {
@@ -35,12 +47,6 @@ describe("evaluate", () => {
     const result = run(ex("wind.lim"));
     expect(result.output.errors).toEqual([]);
     expect(result.output.stdout).toEqual(["blown"]);
-  });
-
-  it("@[r,c] reads a settled grid char", () => {
-    const result = run(ex("at-ref.lim"));
-    expect(result.output.errors).toEqual([]);
-    expect(result.output.stdout).toEqual(["r"]);
   });
 
   it("undefined variable errors", () => {

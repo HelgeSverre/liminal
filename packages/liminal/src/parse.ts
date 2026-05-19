@@ -16,7 +16,9 @@ type CharCarrier = {
 
 export function parse(source: string): Program {
   const rawLines = source.replace(/\r\n/g, "\n").split("\n");
-  const lines = rawLines.map((l) => l.replace(/\s+$/u, ""));
+  const stripped = rawLines.map((l) => l.replace(/\s+$/u, ""));
+  if (rawLines.length > 0 && rawLines[rawLines.length - 1] === "") stripped.pop();
+  const lines = stripped;
   const cols = lines.reduce((m, l) => Math.max(m, l.length), 0);
   const rows = lines.length;
 
