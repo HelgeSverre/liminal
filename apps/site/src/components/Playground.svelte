@@ -130,7 +130,9 @@
           {/if}
         </span>
       </div>
-      <Grid frame={currentFrame} {rows} {cols} />
+      <div class="grid-host">
+        <Grid frame={currentFrame} {rows} {cols} />
+      </div>
     </div>
   </div>
 
@@ -216,19 +218,35 @@
     font-size: 11px;
     color: var(--ink-3);
   }
+  .grid-host {
+    min-height: 500px;
+    display: flex;
+  }
+  .grid-host :global(.grid-wrap) {
+    flex: 1;
+    min-height: 500px;
+  }
   textarea {
     font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.5;
-    background: var(--bg-alt);
+    line-height: 19.5px;
+    letter-spacing: 0.04em;
+    background-color: var(--bg-alt);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: calc(1ch + 0.04em) 19.5px;
+    background-position: 16px 14px;
+    background-attachment: local;
     border: 1px solid var(--rule);
     color: var(--ink);
-    padding: 12px 14px;
+    padding: 14px 16px;
     width: 100%;
     resize: vertical;
     outline: none;
-    min-height: 240px;
+    min-height: 500px;
     white-space: pre;
+    tab-size: 4;
   }
   textarea:focus {
     border-color: var(--ink);
@@ -267,6 +285,7 @@
   .stdout {
     font-family: var(--mono);
     font-size: 13px;
+    letter-spacing: 0.04em;
     margin: 0;
     white-space: pre-wrap;
     color: var(--ink);

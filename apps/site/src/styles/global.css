@@ -13,6 +13,7 @@
   --accent-strong: #c2410c;
   --accent-soft: rgba(234, 88, 12, 0.1);
   --accent-mid: rgba(234, 88, 12, 0.22);
+  --grid-line: rgba(10, 10, 10, 0.035);
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
@@ -31,6 +32,7 @@
     --accent-strong: #fdba74;
     --accent-soft: rgba(251, 146, 60, 0.14);
     --accent-mid: rgba(251, 146, 60, 0.28);
+    --grid-line: rgba(250, 250, 250, 0.04);
     color-scheme: dark;
   }
 }
@@ -47,6 +49,7 @@
   --accent-strong: #fdba74;
   --accent-soft: rgba(251, 146, 60, 0.14);
   --accent-mid: rgba(251, 146, 60, 0.28);
+  --grid-line: rgba(250, 250, 250, 0.04);
   color-scheme: dark;
 }
 
@@ -65,6 +68,44 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  -webkit-mask-image:
+    radial-gradient(circle at 12% 18%, black 0%, transparent 35%),
+    radial-gradient(circle at 78% 9%, black 0%, transparent 28%),
+    radial-gradient(circle at 36% 62%, black 0%, transparent 32%),
+    radial-gradient(circle at 91% 54%, black 0%, transparent 30%),
+    radial-gradient(circle at 22% 88%, black 0%, transparent 26%),
+    radial-gradient(circle at 64% 95%, black 0%, transparent 30%);
+  -webkit-mask-composite: source-over;
+  mask-image:
+    radial-gradient(circle at 12% 18%, black 0%, transparent 35%),
+    radial-gradient(circle at 78% 9%, black 0%, transparent 28%),
+    radial-gradient(circle at 36% 62%, black 0%, transparent 32%),
+    radial-gradient(circle at 91% 54%, black 0%, transparent 30%),
+    radial-gradient(circle at 22% 88%, black 0%, transparent 26%),
+    radial-gradient(circle at 64% 95%, black 0%, transparent 30%);
+  mask-composite: add;
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
 }
 
 a {
@@ -116,9 +157,9 @@ button:disabled {
 }
 
 .shell {
-  max-width: 720px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 32px 24px 80px;
+  padding: 32px 28px 80px;
 }
 
 .bar {
@@ -144,6 +185,27 @@ button:disabled {
   font-size: 13px;
   color: var(--ink);
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: none;
+}
+
+.brand:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.brand-mark {
+  color: var(--accent);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 0 var(--accent);
+  -webkit-text-stroke: 0.6px var(--accent);
+  transform: translateY(1px);
+  display: inline-block;
 }
 
 .bar nav {
@@ -297,6 +359,7 @@ pre.codeblock {
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.55;
+  letter-spacing: 0.04em;
   background: var(--bg-alt);
   border: 1px solid var(--rule);
   padding: 14px 16px;

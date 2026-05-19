@@ -103,13 +103,14 @@
     font-family: var(--mono);
     font-size: 13px;
     line-height: 1.4;
+    letter-spacing: 0;
   }
   td {
     padding: 0;
     text-align: center;
-    width: 0.66em;
-    min-width: 0.66em;
-    height: 1.3em;
+    width: 0.78em;
+    min-width: 0.78em;
+    height: 1.4em;
     position: relative;
   }
   td.gutter {
