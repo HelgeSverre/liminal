@@ -1,0 +1,18 @@
+{
+  "name": "liminal-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A 2D programming language where source is a grid, pieces fall under gravity, and the program that runs is whatever lands.",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -F liminal test",
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm -F site dev",
+    "site:build": "pnpm -F site build"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  },
+  "packageManager": "pnpm@9.7.0"
+}
