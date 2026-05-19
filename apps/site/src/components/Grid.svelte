@@ -151,7 +151,7 @@
       transparent 0%,
       transparent 35%,
       var(--accent-soft) 45%,
-      rgba(234, 88, 12, 0.22) 50%,
+      var(--accent-mid) 50%,
       var(--accent-soft) 55%,
       transparent 65%,
       transparent 100%

@@ -18,6 +18,16 @@ const { title = "Liminal", description = "A 2D programming language that falls."
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("liminal-theme");
+          if (stored === "dark" || stored === "light") {
+            document.documentElement.setAttribute("data-theme", stored);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div class="shell">
@@ -28,6 +38,10 @@ const { title = "Liminal", description = "A 2D programming language that falls."
           <a href="/play" class={page === "play" ? "active" : ""}>play</a>
           <a href="/spec" class={page === "spec" ? "active" : ""}>spec</a>
           <a href="/examples" class={page === "examples" ? "active" : ""}>examples</a>
+          <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle theme">
+            <span class="theme-icon theme-icon-sun">☀</span>
+            <span class="theme-icon theme-icon-moon">☾</span>
+          </button>
         </nav>
       </div>
       <slot />
@@ -36,5 +50,23 @@ const { title = "Liminal", description = "A 2D programming language that falls."
         <span>MIT</span>
       </div>
     </div>
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById("theme-toggle");
+        if (!btn) return;
+        function current() {
+          var attr = document.documentElement.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        btn.addEventListener("click", function () {
+          var next = current() === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("liminal-theme", next);
+          } catch (e) {}
+        });
+      })();
+    </script>
   </body>
 </html>

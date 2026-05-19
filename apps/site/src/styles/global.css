@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
-:root {
+:root,
+:root[data-theme="light"] {
   --bg: #fafafa;
   --bg-alt: #ffffff;
   --ink: #0a0a0a;
@@ -9,9 +10,44 @@
   --rule: #e5e5e5;
   --rule-soft: #f0f0f0;
   --accent: #ea580c;
+  --accent-strong: #c2410c;
   --accent-soft: rgba(234, 88, 12, 0.1);
+  --accent-mid: rgba(234, 88, 12, 0.22);
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0a0a;
+    --bg-alt: #161616;
+    --ink: #fafafa;
+    --ink-2: #c4c4c4;
+    --ink-3: #8a8a8a;
+    --rule: #262626;
+    --rule-soft: #1a1a1a;
+    --accent: #fb923c;
+    --accent-strong: #fdba74;
+    --accent-soft: rgba(251, 146, 60, 0.14);
+    --accent-mid: rgba(251, 146, 60, 0.28);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --bg-alt: #161616;
+  --ink: #fafafa;
+  --ink-2: #c4c4c4;
+  --ink-3: #8a8a8a;
+  --rule: #262626;
+  --rule-soft: #1a1a1a;
+  --accent: #fb923c;
+  --accent-strong: #fdba74;
+  --accent-soft: rgba(251, 146, 60, 0.14);
+  --accent-mid: rgba(251, 146, 60, 0.28);
+  color-scheme: dark;
 }
 
 * {
@@ -74,8 +110,8 @@ button:disabled {
 }
 
 .btn-accent:hover {
-  background: #c2410c;
-  border-color: #c2410c;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
   color: white;
 }
 
@@ -127,6 +163,61 @@ button:disabled {
 
 .bar nav a.active {
   color: var(--accent);
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+.theme-icon-moon {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: inline;
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: inline;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-moon {
+  display: inline;
 }
 
 h1.hero {
