@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { parse } from "../src/parse.js";
+
+describe("parse", () => {
+  it("extracts pieces from a simple line", () => {
+    const p = parse("hello world");
+    expect(p.pieces.map((x) => x.content)).toEqual(["hello", "world"]);
+    expect(p.pieces[0]!.drift).toBe(0);
+  });
+
+  it("identifies walls", () => {
+    const p = parse("####");
+    expect(p.walls).toHaveLength(4);
+    expect(p.pieces).toHaveLength(0);
+  });
+
+  it("walls split pieces on the same row", () => {
+    const p = parse("ab#cd");
+    expect(p.pieces.map((x) => x.content)).toEqual(["ab", "cd"]);
+    expect(p.walls).toHaveLength(1);
+  });
+
+  it("applies unbraced drift to rest of line", () => {
+    const p = parse("ab <§drift=+2 §>cd ef");
+    expect(p.pieces.find((x) => x.content === "ab")?.drift).toBe(0);
+    expect(p.pieces.find((x) => x.content === "cd")?.drift).toBe(2);
+    expect(p.pieces.find((x) => x.content === "ef")?.drift).toBe(2);
+  });
+
+  it("braced drift reverts to previous after closing brace", () => {
+    const p = parse("a <§drift=+2 §>{b c} d");
+    expect(p.pieces.find((x) => x.content === "a")?.drift).toBe(0);
+    expect(p.pieces.find((x) => x.content === "b")?.drift).toBe(2);
+    expect(p.pieces.find((x) => x.content === "c")?.drift).toBe(2);
+    expect(p.pieces.find((x) => x.content === "d")?.drift).toBe(0);
+  });
+
+  it("supports negative drift", () => {
+    const p = parse("<§drift=-3 §>hi");
+    expect(p.pieces[0]!.drift).toBe(-3);
+  });
+
+  it("matches wind runs by length and produces fields", () => {
+    const p = parse("  >>  abc  >>  ");
+    expect(p.errors).toEqual([]);
+    expect(p.winds).toHaveLength(1);
+    const w = p.winds[0]!;
+    expect(w.strength).toBe(2);
+    expect(w.direction).toBe(1);
+    expect(w.colStart).toBe(2);
+    expect(w.colEnd).toBe(12);
+  });
+
+  it("emits compile error for unmatched wind run", () => {
+    const p = parse(">> abc >>>");
+    expect(p.errors.length).toBeGreaterThan(0);
+    expect(p.errors[0]!.message).toMatch(/unmatched/);
+  });
+
+  it("matches nested wind runs", () => {
+    const p = parse(">> > foo > >>");
+    expect(p.errors).toEqual([]);
+    expect(p.winds).toHaveLength(2);
+    expect(p.winds.map((w) => w.strength).sort()).toEqual([1, 2]);
+  });
+
+  it("ignores wind chars inside directives", () => {
+    const p = parse("<§drift=-2 §>hi");
+    expect(p.winds).toEqual([]);
+    expect(p.errors).toEqual([]);
+  });
+});
