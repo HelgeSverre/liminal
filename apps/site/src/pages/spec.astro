@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 <Base page="spec" title="Liminal — specification">
   <section>
     <div class="section-mark">specification · v0.1 · draft</div>
-    <h1 class="hero" style="font-size: 40px;">The grid is the program.</h1>
+    <h1 class="hero hero-sm">The grid is the program.</h1>
     <p class="lede">Normative for the reference implementation.</p>
   </section>
 
@@ -63,9 +63,9 @@ import Base from "../layouts/Base.astro";
     <h2>Row by row, tick by tick.</h2>
     <div class="prose">
       <p>
-        Execution of the falling phase proceeds row by row from the top. The pieces of row <em>N</em> all
-        begin falling at the start of phase <em>N</em>; they fall in lockstep tick-by-tick. Row <em>N+1</em>
-        does not begin until all pieces of row <em>N</em> have settled.
+        Falling proceeds row by row from the top. The pieces of row <em>N</em> begin falling at the
+        start of phase <em>N</em>, in lockstep. Row <em>N+1</em> does not begin until all of row
+        <em>N</em> has settled.
       </p>
       <p>
         Each tick, an active piece attempts to advance one row down and
@@ -88,21 +88,20 @@ import Base from "../layouts/Base.astro";
     <h2>Length-matched fields.</h2>
     <div class="prose">
       <p>
-        A wind field on row <em>r</em> is bounded by two runs of identical length of the same direction
-        character. A run of length <em>N</em> of <code class="inline">&gt;</code> must be closed by a later
-        run of length <em>N</em> of <code class="inline">&gt;</code>; the span from the start of the
-        opening run to the end of the closing run forms a wind field of <strong>strength <em>N</em></strong>.
-        Same for <code class="inline">&lt;</code>, with the opposite sign.
+        A wind field is two same-length runs of the same direction character on a single row. A run of
+        <em>N</em> <code class="inline">&gt;</code>s must close with a run of <em>N</em>
+        <code class="inline">&gt;</code>s; the span from the start of the opening run to the end of the
+        closing run is a field of <strong>strength <em>N</em></strong>. The
+        <code class="inline">&lt;</code> direction works the same way with the opposite sign.
       </p>
       <p>
-        An opening run with no matching closing run on the same row is a compile error
+        An opening run with no matching closing run is a compile error
         (<code class="inline">unmatched wind segment</code>).
       </p>
       <p>
-        A piece whose column range overlaps a wind field on the tick it arrives at row <em>r</em> gains a
-        wind impulse of <code class="inline">direction × strength</code>. The impulse persists for one
-        further tick and then decays. A later wind crossing replaces the current impulse. Lateral
-        collision clears the impulse.
+        A piece whose column range overlaps a wind field as it arrives at that row gains an impulse of
+        <code class="inline">direction × strength</code>. The impulse lasts one further tick and then
+        decays. Crossing another field replaces it. Lateral collision clears it.
       </p>
     </div>
   </section>
@@ -145,28 +144,15 @@ import Base from "../layouts/Base.astro";
   <hr class="rule" />
 
   <section>
-    <div class="section-mark">§06 — comments</div>
-    <h2>Gravity is the comment marker.</h2>
-    <div class="prose">
-      <p>
-        Liminal has no comment syntax. To comment out a span, place a piece below it that occludes the
-        columns you want hidden — gravity does the rest. The simplest form is a row of
-        <code class="inline">#</code> walls, which leave the program in place but mute the cells above to
-        the parser.
-      </p>
-    </div>
-  </section>
-
-  <hr class="rule" />
-
-  <section>
-    <div class="section-mark">§07 — out of scope</div>
+    <div class="section-mark">§06 — out of scope</div>
     <h2>v0.1 cuts.</h2>
     <div class="prose">
       <p>
-        v0.1 does not include conditionals, loops, functions, or imports. The
-        <code class="inline">@overlay</code> directive is reserved for a future version. The reference
-        implementation is a tree-walking interpreter; execution semantics are defined operationally by it.
+        No conditionals, no loops, no functions, no imports, no comments. A row of all
+        <code class="inline">#</code>s tokenizes to nothing and is the closest thing to a blank line.
+        The <code class="inline">@overlay</code> directive is reserved for a future version. The
+        reference implementation is a tree-walking interpreter; execution semantics are defined
+        operationally by it.
       </p>
     </div>
   </section>

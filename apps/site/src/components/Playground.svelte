@@ -325,11 +325,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-  }
-  :root[data-theme="dark"] .ex-panel,
-  :root:not([data-theme="light"]) .ex-panel {
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow);
+    animation: fade-in-up 140ms ease-out;
   }
   .ex-card {
     text-align: left;
@@ -341,13 +338,16 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+    transition: border-color var(--t-fast), transform var(--t-fast), background-color var(--t-fast);
   }
   .ex-card:hover {
     border-color: var(--accent);
     color: var(--ink);
+    transform: translateY(-1px);
   }
   .ex-card.active {
     border-color: var(--accent);
+    background: var(--accent-soft);
   }
   .ex-card-head {
     display: flex;

@@ -45,6 +45,10 @@
   .example {
     border-top: 1px solid var(--rule);
     padding-top: 24px;
+    transition: border-color var(--t-fast);
+  }
+  .example:hover {
+    border-top-color: var(--accent-strong);
   }
   header {
     display: flex;

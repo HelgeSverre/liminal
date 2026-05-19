@@ -41,10 +41,10 @@ const driftDemo = `<§drift=+1 §>print "drift"
         of empty space.
       </p>
       <p>
-        Press run and the pieces fall. Each row drops in lockstep, one tick at a time, stopping when
-        something refuses to move — a wall, a settled neighbor, the floor. Once everything has come to
-        rest, the interpreter reads the grid from the bottom up. What you wrote first lies lowest, and
-        runs first. Source order is preserved by the simple expedient of letting it sink.
+        Run a program and the pieces fall. Each row drops in lockstep, one tick at a time, until it
+        meets a wall, a settled neighbour, or the floor. Once everything has come to rest the
+        interpreter reads the grid from the bottom up: what you wrote first lies lowest, and runs first.
+        Source order is preserved by letting it sink.
       </p>
     </div>
     <div style="margin-top: 22px;">
@@ -64,9 +64,9 @@ const driftDemo = `<§drift=+1 §>print "drift"
       </p>
       <p>
         <strong>Drift.</strong>
-        <code class="inline">{`<§drift=N §>`}</code> assigns a span a horizontal velocity of
-        <em>N</em> columns per tick. The piece keeps falling; it just leans while doing it. Drift is
-        consumed by collisions, not by distance.
+        <code class="inline">{`<§drift=N §>`}</code> gives a span horizontal velocity of <em>N</em>
+        columns per tick. The piece keeps falling; it just leans on the way down. Drift is consumed
+        by collisions, not by distance.
       </p>
     </div>
     <div style="margin-top: 14px;">
@@ -80,8 +80,8 @@ const driftDemo = `<§drift=+1 §>print "drift"
       </p>
       <p>
         <strong>Walls.</strong> The <code class="inline">#</code> character does not fall. It blocks
-        pieces that would occupy its cell, in any direction, and the parser cannot see it. Scaffolding
-        for a building the compiler never sees.
+        pieces from any direction, and the parser cannot see it. Scaffolding for a building the
+        compiler never sees.
       </p>
       <p>
         There is also <code class="inline">@[r, c]</code>, which evaluates to whatever character is
@@ -99,13 +99,12 @@ const driftDemo = `<§drift=+1 §>print "drift"
     <div class="prose">
       <p>
         Liminal is not trying to replace anything. It will not ship your backend. It is small on purpose
-        and useless on purpose, which are different kinds of purpose and worth keeping separate.
+        and useless on purpose. Those are different things.
       </p>
       <p>
-        It is an argument, made in working code, that source is a spatial artifact — that the column a
-        character sits in is part of what it means, and that the order of execution is a fact about
-        geometry. Open the <a href="/play">playground</a>, drop a few statements in, and watch them
-        settle.
+        It is an argument, in working code, that source is a spatial artifact — that the column a
+        character sits in is part of what it means, and execution order is a fact about geometry. Open
+        the <a href="/play">playground</a>, drop a few statements in, and watch them settle.
       </p>
     </div>
   </section>
