@@ -124,8 +124,3 @@ The grammar and physics are written up in full on the site under
 ---
 
 > *Edit. Cross the threshold. Watch what survives.*
-
-Liminal Foundation · Bergen.
-Mind the gravity.
-
-MIT.
