@@ -94,9 +94,9 @@
 <style>
   .grid-wrap {
     overflow-x: auto;
-    background: var(--paper);
+    background: var(--bg-alt);
     border: 1px solid var(--rule);
-    padding: 10px;
+    padding: 12px;
   }
   table {
     border-collapse: collapse;
@@ -114,30 +114,32 @@
   }
   td.gutter {
     text-align: right;
-    padding-right: 8px;
-    color: var(--ink-mute);
+    padding-right: 10px;
+    color: var(--ink-3);
     font-size: 10px;
     width: 22px;
     min-width: 22px;
+    font-family: var(--mono);
   }
   td.cell.space {
     color: transparent;
   }
   td.cell.wall {
-    color: var(--ink-mute);
-    background: rgba(28, 28, 28, 0.04);
+    color: var(--ink-3);
+    background: var(--rule-soft);
   }
   td.cell.settled {
     color: var(--ink);
   }
   td.cell.active {
     color: var(--accent);
-    background: rgba(139, 47, 31, 0.08);
+    background: var(--accent-soft);
+    font-weight: 500;
   }
 
   td.cell.wind-bracket {
     color: var(--accent);
-    font-weight: 500;
+    font-weight: 600;
     animation: wind-pulse 1.2s ease-in-out infinite;
   }
 
@@ -148,9 +150,9 @@
       90deg,
       transparent 0%,
       transparent 35%,
-      rgba(139, 47, 31, 0.18) 45%,
-      rgba(139, 47, 31, 0.32) 50%,
-      rgba(139, 47, 31, 0.18) 55%,
+      var(--accent-soft) 45%,
+      rgba(234, 88, 12, 0.22) 50%,
+      var(--accent-soft) 55%,
       transparent 65%,
       transparent 100%
     );
@@ -162,20 +164,12 @@
   }
 
   @keyframes wind-pulse {
-    0%, 100% {
-      opacity: 0.55;
-    }
-    50% {
-      opacity: 1;
-    }
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
   }
 
   @keyframes wind-flow {
-    from {
-      background-position: 0 0;
-    }
-    to {
-      background-position: 8px 0;
-    }
+    from { background-position: 0 0; }
+    to { background-position: 8px 0; }
   }
 </style>

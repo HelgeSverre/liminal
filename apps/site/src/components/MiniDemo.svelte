@@ -23,9 +23,9 @@
         index++;
       } else {
         if (timer) clearInterval(timer);
-        timer = setTimeout(() => loop(), 1500) as unknown as ReturnType<typeof setInterval>;
+        timer = setTimeout(() => loop(), 1600) as unknown as ReturnType<typeof setInterval>;
       }
-    }, 240);
+    }, 260);
   }
 
   onMount(() => {
@@ -46,18 +46,18 @@
 
 <div class="mini">
   <div class="row">
-    <div class="src">
-      <div class="label">▌ source</div>
+    <div class="col">
+      <div class="label">source</div>
       <pre class="code">{source}</pre>
     </div>
-    <div class="anim">
-      <div class="label">▌ falling</div>
+    <div class="col">
+      <div class="label">falling</div>
       <Grid {frame} {rows} {cols} />
     </div>
   </div>
   {#if result.stdout.length > 0}
     <div class="out">
-      <span class="label-inline">stdout → </span>
+      <span class="label">stdout</span>
       <code>{result.stdout.join(" / ")}</code>
     </div>
   {/if}
@@ -67,56 +67,46 @@
   .mini {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 14px;
   }
   @media (max-width: 700px) {
-    .row {
-      grid-template-columns: 1fr;
-    }
+    .row { grid-template-columns: 1fr; }
   }
+  .col { display: flex; flex-direction: column; }
   .label {
-    font-size: 10px;
-    letter-spacing: 0.16em;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
     text-transform: uppercase;
-    color: var(--ink-mute);
-    margin-bottom: 6px;
-  }
-  .label-inline {
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
+    margin-bottom: 8px;
   }
   .code {
     font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.5;
     margin: 0;
-    background: var(--paper-deep);
+    background: var(--bg-alt);
     border: 1px solid var(--rule);
-    padding: 10px 12px;
+    padding: 12px 14px;
     white-space: pre;
     overflow-x: auto;
-  }
-  .src,
-  .anim {
-    display: flex;
-    flex-direction: column;
+    color: var(--ink);
   }
   .out {
     font-family: var(--mono);
     font-size: 13px;
     padding: 8px 12px;
-    background: var(--paper-deep);
+    background: var(--bg-alt);
     border: 1px solid var(--rule);
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 10px;
   }
   .out code {
     color: var(--accent);

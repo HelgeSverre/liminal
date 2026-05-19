@@ -22,7 +22,7 @@ const { title = "Liminal", description = "A 2D programming language that falls."
   <body>
     <div class="shell">
       <div class="bar">
-        <a href="/" style="color: var(--ink); border-bottom: none;">Liminal · v0.0.1</a>
+        <a href="/" class="brand">Liminal</a>
         <nav>
           <a href="/" class={page === "home" ? "active" : ""}>read</a>
           <a href="/play" class={page === "play" ? "active" : ""}>play</a>
@@ -32,8 +32,8 @@ const { title = "Liminal", description = "A 2D programming language that falls."
       </div>
       <slot />
       <div class="footer">
-        <span>Liminal Foundation · Bergen</span>
-        <span>Mind the gravity</span>
+        <span>Liminal · v0.0.1</span>
+        <span>MIT</span>
       </div>
     </div>
   </body>

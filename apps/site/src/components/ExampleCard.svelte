@@ -9,11 +9,11 @@
   $: settledText = result.finalGrid.map((r) => r.join("").replace(/\s+$/, "")).join("\n");
 </script>
 
-<div class="example">
-  <div class="head">
+<article class="example">
+  <header>
     <div class="title">{title}</div>
-    <a class="open-link" href={`/play?example=${encodeURIComponent(title)}`}>open in playground →</a>
-  </div>
+    <a class="open-link" href="/play">▸ open in playground</a>
+  </header>
   <p class="blurb">{blurb}</p>
   <div class="cols">
     <div>
@@ -27,40 +27,41 @@
   </div>
   {#if result.output.stdout.length > 0}
     <div class="out">
-      <span class="label-inline">stdout</span>
+      <span class="label">stdout</span>
       <code>{result.output.stdout.join("\n")}</code>
     </div>
   {/if}
   {#if result.output.errors.length > 0}
     <div class="errs">
+      <span class="label">notes</span>
       {#each result.output.errors as err}
         <div>{err.message}</div>
       {/each}
     </div>
   {/if}
-</div>
+</article>
 
 <style>
   .example {
-    background: var(--paper-deep);
-    border: 1px solid var(--rule);
-    padding: 16px 18px;
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
   }
-  .head {
+  header {
     display: flex;
-    justify-content: space-between;
     align-items: baseline;
+    justify-content: space-between;
     margin-bottom: 6px;
   }
   .title {
-    font-family: var(--display);
-    font-size: 22px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -0.01em;
   }
   .open-link {
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
     border-bottom: none;
   }
   .open-link:hover {
@@ -68,9 +69,10 @@
     background: transparent;
   }
   .blurb {
-    margin: 0 0 12px;
-    color: var(--ink-soft);
-    font-size: 13px;
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    font-size: 14px;
+    max-width: 620px;
   }
   .cols {
     display: grid;
@@ -78,52 +80,50 @@
     gap: 10px;
   }
   @media (max-width: 700px) {
-    .cols {
-      grid-template-columns: 1fr;
-    }
+    .cols { grid-template-columns: 1fr; }
   }
   .label {
+    font-family: var(--mono);
     font-size: 10px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
     text-transform: uppercase;
-    color: var(--ink-mute);
     margin-bottom: 6px;
-  }
-  .label-inline {
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
-    margin-right: 8px;
+    display: block;
   }
   .code {
     font-family: var(--mono);
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.5;
     margin: 0;
-    background: var(--paper);
-    border: 1px solid var(--rule-soft);
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
     padding: 10px 12px;
     white-space: pre;
     overflow-x: auto;
+    color: var(--ink);
   }
   .settled {
     color: var(--accent);
   }
   .out {
-    margin-top: 10px;
-    padding: 6px 10px;
-    background: var(--paper);
-    border: 1px solid var(--rule-soft);
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
     font-family: var(--mono);
     font-size: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
   }
   .out code {
     color: var(--accent);
   }
   .errs {
-    margin-top: 8px;
-    color: var(--accent);
+    margin-top: 10px;
+    color: var(--ink-3);
     font-size: 12px;
+    font-family: var(--mono);
   }
 </style>

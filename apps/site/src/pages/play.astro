@@ -9,8 +9,9 @@ const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name),
 const examples = [
   { name: "hello", source: ex("hello.lim") },
   { name: "gravity", source: ex("gravity.lim") },
-  { name: "arithmetic", source: ex("arithmetic.lim") },
-  { name: "self-reference", source: ex("at-ref.lim") },
+  { name: "pythagoras", source: ex("pythagoras.lim") },
+  { name: "concat", source: ex("concat.lim") },
+  { name: "grid-letter", source: ex("grid-letter.lim") },
   { name: "drift", source: ex("drift.lim") },
   { name: "wind", source: ex("wind.lim") },
   { name: "shelf", source: ex("shelf.lim") },
@@ -18,11 +19,10 @@ const examples = [
 ---
 
 <Base page="play" title="Liminal — playground">
-  <section style="margin-bottom: 24px;">
-    <h1 class="hero" style="font-size: 48px; margin-bottom: 10px;">Playground</h1>
-    <p style="color: var(--ink-soft); margin: 0;">
-      Edit. Cross the threshold. Watch what survives.
-    </p>
+  <section style="margin-bottom: 32px;">
+    <div class="section-mark">playground</div>
+    <h1 class="hero" style="font-size: 40px;">Cross the threshold.</h1>
+    <p class="lede" style="margin-bottom: 0;">Edit. Drop. Watch what survives.</p>
   </section>
 
   <Playground client:only="svelte" examples={examples} initialSource={examples[1].source} />

@@ -4,24 +4,27 @@ import Base from "../layouts/Base.astro";
 
 <Base page="spec" title="Liminal — specification">
   <section>
-    <h1 class="hero" style="font-size: 56px;">Specification</h1>
-    <p class="lede" style="font-size: 18px;">v0.1 — draft, normative for the reference implementation.</p>
+    <div class="section-mark">specification · v0.1 · draft</div>
+    <h1 class="hero" style="font-size: 40px;">The grid is the program.</h1>
+    <p class="lede">Normative for the reference implementation.</p>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§01</span>The grid</h2>
+    <div class="section-mark">§01 — the grid</div>
+    <h2>Cells, kinds, and the floor.</h2>
     <div class="prose">
       <p>
-        A source file is a sequence of lines. Each line is a row in a fixed-width grid of characters. The grid
-        has <code class="inline">rows</code> rows (one per source line) and <code class="inline">cols</code>
-        columns (the maximum length of any line after trailing whitespace is stripped).
+        A source file is a sequence of lines. Each line is a row in a fixed-width grid of characters. The
+        grid has <code class="inline">rows</code> rows (one per source line, excluding a single trailing
+        empty line) and <code class="inline">cols</code> columns (the maximum length of any line after
+        trailing whitespace is stripped).
       </p>
-      <p>
-        Every cell holds one character. Cells fall into four kinds:
-      </p>
+      <p>Every cell holds one character. There are four kinds:</p>
       <ul>
-        <li><strong>Wall</strong> — the character <code class="inline">#</code>. Does not fall. Blocks falling
-          pieces vertically and laterally. Invisible to the parser.</li>
+        <li><strong>Wall</strong> — the character <code class="inline">#</code>. Does not fall. Blocks
+          falling pieces vertically and laterally. Invisible to the parser.</li>
         <li><strong>Wind marker</strong> — the characters <code class="inline">&gt;</code> and
           <code class="inline">&lt;</code>. Do not fall. Do not block pieces. Form wind fields (§04).</li>
         <li><strong>Piece</strong> — any other non-space character. Subject to gravity.</li>
@@ -30,8 +33,11 @@ import Base from "../layouts/Base.astro";
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§02</span>Pieces and drift</h2>
+    <div class="section-mark">§02 — pieces and drift</div>
+    <h2>Horizontal velocity, declared.</h2>
     <div class="prose">
       <p>
         A <em>piece</em> is a maximal horizontal run of piece characters on a single source row, optionally
@@ -44,14 +50,17 @@ import Base from "../layouts/Base.astro";
         drift to the rest of the line, or until a subsequent directive.
       </p>
       <p>
-        Directive characters and brace delimiters are metadata. They are stripped before falling and contribute
-        no characters to the piece content.
+        Directive characters and brace delimiters are metadata. They are stripped before falling and
+        contribute no characters to the piece content.
       </p>
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§03</span>Falling</h2>
+    <div class="section-mark">§03 — falling</div>
+    <h2>Row by row, tick by tick.</h2>
     <div class="prose">
       <p>
         Execution of the falling phase proceeds row by row from the top. The pieces of row <em>N</em> all
@@ -59,29 +68,31 @@ import Base from "../layouts/Base.astro";
         does not begin until all pieces of row <em>N</em> have settled.
       </p>
       <p>
-        Each tick, an active piece attempts to advance one row down and <code class="inline">drift +
-        impulse</code> columns sideways. The destination is checked against the grid (walls and settled
-        pieces) and against other active pieces.
+        Each tick, an active piece attempts to advance one row down and
+        <code class="inline">drift + impulse</code> columns sideways.
       </p>
       <ul>
         <li><strong>Move</strong> if the diagonal destination is clear.</li>
-        <li><strong>Lateral collision</strong> if only the diagonal is blocked — the piece falls straight
-          down, its drift becomes 0, and any wind impulse is cleared.</li>
+        <li><strong>Lateral collision</strong> if only the diagonal is blocked — the piece falls
+          straight down, drift becomes <code class="inline">0</code>, and any wind impulse is cleared.</li>
         <li><strong>Settle</strong> if neither move is possible. The piece locks in place; if its current
           position is itself occupied, it stacks upward to the lowest free row at the same column.</li>
       </ul>
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§04</span>Wind</h2>
+    <div class="section-mark">§04 — wind</div>
+    <h2>Length-matched fields.</h2>
     <div class="prose">
       <p>
         A wind field on row <em>r</em> is bounded by two runs of identical length of the same direction
         character. A run of length <em>N</em> of <code class="inline">&gt;</code> must be closed by a later
-        run of length <em>N</em> of <code class="inline">&gt;</code>; the span from the start of the opening
-        run to the end of the closing run forms a wind field of <strong>strength <em>N</em></strong>. Same
-        for <code class="inline">&lt;</code>, with the opposite sign.
+        run of length <em>N</em> of <code class="inline">&gt;</code>; the span from the start of the
+        opening run to the end of the closing run forms a wind field of <strong>strength <em>N</em></strong>.
+        Same for <code class="inline">&lt;</code>, with the opposite sign.
       </p>
       <p>
         An opening run with no matching closing run on the same row is a compile error
@@ -89,26 +100,30 @@ import Base from "../layouts/Base.astro";
       </p>
       <p>
         A piece whose column range overlaps a wind field on the tick it arrives at row <em>r</em> gains a
-        wind impulse of <code class="inline">direction × strength</code>. The impulse persists for two ticks
-        and then decays. A later wind crossing replaces the current impulse. Lateral collision clears the
-        impulse.
+        wind impulse of <code class="inline">direction × strength</code>. The impulse persists for one
+        further tick and then decays. A later wind crossing replaces the current impulse. Lateral
+        collision clears the impulse.
       </p>
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§05</span>The language</h2>
+    <div class="section-mark">§05 — the language</div>
+    <h2>Bottom-up, one statement per row.</h2>
     <div class="prose">
       <p>
         After all rows have settled, the grid is the program. Walls and wind markers are treated as
         whitespace by the tokenizer; everything else forms tokens.
       </p>
       <p>
-        Execution reads the settled grid from the bottom up. Pieces from earlier source rows fall first and
-        end up below pieces from later source rows, so reading bottom-up makes source order and execution
-        order coincide. A program written top-down — <code class="inline">let x = 6</code> on row 0,
-        <code class="inline">print x</code> on row 1 — will define <em>x</em> before printing it, even
-        though after gravity the print sits at the top of the grid.
+        Execution reads the settled grid from the bottom up. Pieces from earlier source rows fall first
+        and end up below pieces from later source rows, so reading bottom-up makes source order and
+        execution order coincide. A program written top-down —
+        <code class="inline">let x = 6</code> on row 0, <code class="inline">print x</code> on row 1 —
+        will define <em>x</em> before printing it, even though after gravity the print sits at the top
+        of the grid.
       </p>
       <p>One statement per row.</p>
       <ul>
@@ -119,37 +134,39 @@ import Base from "../layouts/Base.astro";
       <ul>
         <li>Number literals, string literals (double-quoted), identifiers.</li>
         <li>Arithmetic <code class="inline">+ - * /</code>, with usual precedence.</li>
-        <li><code class="inline">@[r, c]</code> — the character at row <em>r</em>, column <em>c</em> of the
-          settled grid, as a one-character string. Out-of-bounds or wall position evaluates to the empty
-          string.</li>
+        <li><code class="inline">@[r, c]</code> — the character at row <em>r</em>, column <em>c</em> of
+          the settled grid, as a one-character string. Out-of-bounds or wall position evaluates to the
+          empty string.</li>
         <li><code class="inline">num(x)</code> — coerce a value to a number. Errors on non-numeric input.</li>
       </ul>
-      <p>
-        The <code class="inline">+</code> operator concatenates if either side is a string; otherwise it
-        adds.
-      </p>
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§06</span>Comments</h2>
+    <div class="section-mark">§06 — comments</div>
+    <h2>Gravity is the comment marker.</h2>
     <div class="prose">
       <p>
         Liminal has no comment syntax. To comment out a span, place a piece below it that occludes the
-        columns you want hidden — gravity is the comment marker. The simplest way is a row of
-        <code class="inline">#</code> walls, which leave the program in place but mute the cells above to the
-        parser.
+        columns you want hidden — gravity does the rest. The simplest form is a row of
+        <code class="inline">#</code> walls, which leave the program in place but mute the cells above to
+        the parser.
       </p>
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§07</span>Out of scope</h2>
+    <div class="section-mark">§07 — out of scope</div>
+    <h2>v0.1 cuts.</h2>
     <div class="prose">
       <p>
-        v0.1 does not include conditionals, loops, functions, or imports. The <code class="inline">@overlay</code>
-        directive is reserved for a future version. The reference implementation is a tree-walking interpreter;
-        execution semantics are defined operationally by it.
+        v0.1 does not include conditionals, loops, functions, or imports. The
+        <code class="inline">@overlay</code> directive is reserved for a future version. The reference
+        implementation is a tree-walking interpreter; execution semantics are defined operationally by it.
       </p>
     </div>
   </section>

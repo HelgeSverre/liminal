@@ -5,17 +5,22 @@ import MiniDemo from "../components/MiniDemo.svelte";
 const canonical = `let x = 6
 let y = 7
 print x*y`;
+
+const driftDemo = `<§drift=+1 §>print "drift"
+
+####################`;
 ---
 
 <Base page="home" title="Liminal — a 2D programming language">
   <section>
     <h1 class="hero">Liminal.</h1>
     <p class="lede">
-      A programming language where source is a grid, pieces fall under gravity, and the program that runs is whatever lands.
+      A programming language where source is a grid, pieces fall under <em>gravity</em>, and the program
+      that runs is whatever lands.
     </p>
-    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px;">
       <a href="/play" style="border-bottom: none;">
-        <button style="border-color: var(--accent); color: var(--accent);">▸ Open the playground</button>
+        <button class="btn-accent">▸ Open the playground</button>
       </a>
       <a href="/spec" style="border-bottom: none;">
         <button>Read the spec</button>
@@ -23,18 +28,22 @@ print x*y`;
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§01</span>The shape of a program</h2>
+    <div class="section-mark">§01 — the shape of a program</div>
+    <h2>Source is a grid, gravity is a compiler.</h2>
     <div class="prose">
       <p>
-        A Liminal source file is a fixed-width grid of characters. Walls (<code class="inline">#</code>) are
-        scaffolding — they hold their position. Everything else is a piece, and pieces are subject to gravity.
+        A Liminal source file is a fixed-width grid of characters. Walls
+        (<code class="inline">#</code>) hold their position. Wind markers
+        (<code class="inline">&gt;</code>, <code class="inline">&lt;</code>) shape airflow. Everything else
+        is a piece, and pieces are subject to gravity.
       </p>
       <p>
         When you run a program, the source is processed row by row from the top. Pieces from each row fall
-        until they hit a wall, a settled piece, or the floor. The grid that remains is the program; the
-        interpreter reads it from the bottom up, so what you wrote first lands lowest and runs first. The
-        canonical program below has no walls — gravity alone is enough.
+        until they hit a wall, a settled piece, or the floor. The grid that remains is the program. The
+        interpreter reads it from the bottom up — what you wrote first lands lowest and runs first.
       </p>
     </div>
     <div style="margin-top: 22px;">
@@ -42,51 +51,48 @@ print x*y`;
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§02</span>Three interesting forces</h2>
-    <div class="grid-2">
-      <div class="card">
-        <div class="label">Drift</div>
-        <p style="margin: 0 0 10px;">
-          A piece can be tagged with horizontal velocity via <code class="inline">{`<§drift=N §>`}</code>. Each
-          tick it falls one row and slides <em>N</em> columns. Braces scope the drift to a span; without them
-          it applies to the rest of the line.
-        </p>
-        <pre class="code" style="font-size: 12px;">{`<§drift=+2 §>{print}  <§drift=-1 §>{"hi"}`}</pre>
-      </div>
-      <div class="card">
-        <div class="label">Wind</div>
-        <p style="margin: 0 0 10px;">
-          Matched runs of <code class="inline">&gt;</code> or <code class="inline">&lt;</code> form a wind field
-          between them. A run of length <em>N</em> must close with a run of length <em>N</em>. Pieces crossing
-          the field gain a <em>±N</em> drift impulse for two ticks.
-        </p>
-        <pre class="code" style="font-size: 12px;">{">>  blown sideways  >>"}</pre>
-      </div>
-      <div class="card">
-        <div class="label">Walls</div>
-        <p style="margin: 0 0 10px;">
-          The <code class="inline">#</code> character is structural. It does not fall, it blocks falling pieces
-          both vertically and laterally, and it is invisible to the parser. Use walls to shelve pieces in the
-          positions a program needs.
-        </p>
-        <pre class="code" style="font-size: 12px;">{`##########
-let x = 5
-##########`}</pre>
-      </div>
-      <div class="card">
-        <div class="label">Coordinate refs</div>
-        <p style="margin: 0 0 10px;">
-          The expression <code class="inline">@[r, c]</code> evaluates to the single character at row <em>r</em>,
-          column <em>c</em> of the settled grid. Out-of-bounds and walls evaluate to the empty string.
-        </p>
-        <pre class="code" style="font-size: 12px;">{`print @[3, 5]`}</pre>
-      </div>
+    <div class="section-mark">§02 — four forces</div>
+    <h2>Gravity, drift, wind, walls.</h2>
+    <div class="prose">
+      <p>
+        <strong>Drift</strong> — a piece can be tagged with horizontal velocity via
+        <code class="inline">{`<§drift=N §>`}</code>. Each tick it falls one row and slides
+        <em>N</em> columns sideways. Braces scope the drift to a span; without them it applies to the
+        rest of the line.
+      </p>
+    </div>
+    <div style="margin-top: 14px;">
+      <MiniDemo client:visible source={driftDemo} />
+    </div>
+    <div class="prose" style="margin-top: 28px;">
+      <p>
+        <strong>Wind</strong> — matched runs of <code class="inline">&gt;</code> or
+        <code class="inline">&lt;</code> form a bracketed field between them. A run of length <em>N</em>
+        must close with a run of length <em>N</em>. Pieces that cross the field gain a
+        <code class="inline">±N</code> drift impulse on the next tick.
+      </p>
+      <p>
+        <strong>Walls</strong> — the <code class="inline">#</code> character is structural. It does not
+        fall, it blocks falling pieces both vertically and laterally, and it is invisible to the parser.
+        Use walls to shelve pieces in the positions a program needs.
+      </p>
+      <p>
+        <strong>Coordinate refs</strong> — the expression
+        <code class="inline">@[r, c]</code> evaluates to the single character at row <em>r</em>,
+        column <em>c</em> of the settled grid. Out-of-bounds and walls evaluate to the empty string. The
+        grid is its own lookup table.
+      </p>
     </div>
   </section>
 
+  <hr class="rule" />
+
   <section>
-    <h2><span class="marker">§03</span>Why?</h2>
+    <div class="section-mark">§03 — what is it for</div>
+    <h2>Mostly itself.</h2>
     <div class="prose">
       <p>
         Liminal is a small, deliberate language. It is not trying to replace anything. It is an art object
@@ -94,6 +100,7 @@ let x = 5
       </p>
       <p>
         Pick it up to feel what a programming language looks like when the compiler has a physics engine.
+        Open the <a href="/play">playground</a>, drop a few statements in, and watch them settle.
       </p>
     </div>
   </section>

@@ -94,18 +94,16 @@
 </script>
 
 <div class="playground">
-  <div class="toolbar">
-    <div class="examples">
-      <span class="label-inline">Examples:</span>
-      {#each examples as e}
-        <button class="ex-btn" on:click={() => loadExample(e.source)}>{e.name}</button>
-      {/each}
-    </div>
+  <div class="examples">
+    <span class="label">examples</span>
+    {#each examples as e}
+      <button class="ex-btn" on:click={() => loadExample(e.source)}>{e.name}</button>
+    {/each}
   </div>
 
   <div class="cols">
     <div class="col">
-      <div class="label">▌ source.lim</div>
+      <div class="label" style="margin-bottom: 8px;">source.lim</div>
       <textarea
         bind:value={source}
         spellcheck="false"
@@ -123,11 +121,10 @@
 
     <div class="col">
       <div class="label-row">
-        <span class="label" style="margin: 0;">▌ grid</span>
+        <span class="label">grid</span>
         <span class="meta">
           {#if frames.length > 0}
-            tick {currentFrame?.tick ?? 0} / {frames[frames.length - 1].tick}
-            {#if currentFrame && currentFrame.phase >= 0}· phase {currentFrame.phase + 1}{/if}
+            tick {currentFrame?.tick ?? 0} / {frames[frames.length - 1].tick}{#if currentFrame && currentFrame.phase >= 0} · phase {currentFrame.phase + 1}{/if}
           {:else}
             (not started)
           {/if}
@@ -141,22 +138,22 @@
     <button on:click={() => reset(false)}>↺ reset</button>
     <button on:click={stepBack} disabled={frameIndex === 0}>‹ step</button>
     {#if playing}
-      <button on:click={stop} style="border-color: var(--accent); color: var(--accent);">⏸ pause</button>
+      <button class="btn-accent" on:click={stop}>⏸ pause</button>
     {:else}
-      <button on:click={play} style="border-color: var(--accent); color: var(--accent);">▸ play</button>
+      <button class="btn-accent" on:click={play}>▸ play</button>
     {/if}
     <button on:click={stepForward} disabled={frames.length > 0 && frameIndex >= frames.length - 1}>step ›</button>
     <button on:click={toFinal}>▸▸ settle</button>
     <div class="speed">
-      <span class="label-inline">speed</span>
+      <span class="label">speed</span>
       <input type="range" min="1" max="9" bind:value={speed} />
     </div>
   </div>
 
   <div class="output">
-    <div class="label">▌ output</div>
+    <div class="label" style="margin-bottom: 8px;">output</div>
     {#if evalResult.stdout.length === 0 && evalResult.errors.length === 0}
-      <div class="output-empty">(no output yet — settle the program)</div>
+      <div class="output-empty">— (settle the program to see output)</div>
     {:else}
       <pre class="stdout">{evalResult.stdout.join("\n")}</pre>
       {#if evalResult.errors.length > 0}
@@ -174,12 +171,7 @@
   .playground {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-  }
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    gap: 16px;
   }
   .examples {
     display: flex;
@@ -187,60 +179,59 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .ex-btn {
-    padding: 4px 8px;
-    font-size: 10px;
-  }
-  .label-inline {
-    font-size: 10px;
-    letter-spacing: 0.16em;
+  .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
     text-transform: uppercase;
-    color: var(--ink-mute);
+  }
+  .ex-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: var(--mono);
+    text-transform: none;
+    letter-spacing: 0;
   }
   .cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 16px;
   }
   @media (max-width: 800px) {
-    .cols {
-      grid-template-columns: 1fr;
-    }
+    .cols { grid-template-columns: 1fr; }
   }
   .col {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-  }
-  .label {
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
   }
   .label-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    margin-bottom: 8px;
   }
   .meta {
-    font-size: 10px;
-    color: var(--ink-mute);
-    letter-spacing: 0.1em;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
   }
   textarea {
     font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.45;
-    background: var(--paper-deep);
+    line-height: 1.5;
+    background: var(--bg-alt);
     border: 1px solid var(--rule);
     color: var(--ink);
-    padding: 10px 12px;
+    padding: 12px 14px;
     width: 100%;
     resize: vertical;
     outline: none;
-    min-height: 220px;
+    min-height: 240px;
     white-space: pre;
+  }
+  textarea:focus {
+    border-color: var(--ink);
   }
   textarea:disabled {
     opacity: 0.7;
@@ -250,14 +241,14 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    padding: 8px 12px;
+    padding: 10px 12px;
+    background: var(--bg-alt);
     border: 1px solid var(--rule);
-    background: var(--paper-deep);
   }
   .speed {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin-left: auto;
   }
   .speed input {
@@ -265,23 +256,25 @@
     accent-color: var(--accent);
   }
   .output {
-    background: var(--paper-deep);
+    background: var(--bg-alt);
     border: 1px solid var(--rule);
     padding: 12px 14px;
   }
   .output-empty {
-    color: var(--ink-mute);
-    font-style: italic;
+    color: var(--ink-3);
+    font-size: 13px;
   }
   .stdout {
     font-family: var(--mono);
     font-size: 13px;
     margin: 0;
     white-space: pre-wrap;
+    color: var(--ink);
   }
   .errors {
     margin-top: 8px;
     color: var(--accent);
     font-size: 12px;
+    font-family: var(--mono);
   }
 </style>
