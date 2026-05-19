@@ -1,12 +1,20 @@
 <script lang="ts">
   import { run } from "liminal";
 
-  export let title: string;
-  export let blurb: string;
-  export let source: string;
+  let {
+    title,
+    blurb,
+    source,
+  }: {
+    title: string;
+    blurb: string;
+    source: string;
+  } = $props();
 
-  $: result = run(source);
-  $: settledText = result.finalGrid.map((r) => r.join("").replace(/\s+$/, "")).join("\n");
+  const result = $derived(run(source));
+  const settledText = $derived(
+    result.finalGrid.map((r) => r.join("").replace(/\s+$/, "")).join("\n"),
+  );
 </script>
 
 <article class="example">
@@ -34,7 +42,7 @@
   {#if result.output.errors.length > 0}
     <div class="errs">
       <span class="label">notes</span>
-      {#each result.output.errors as err}
+      {#each result.output.errors as err, i (i)}
         <div>{err.message}</div>
       {/each}
     </div>

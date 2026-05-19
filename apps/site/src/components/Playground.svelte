@@ -3,36 +3,44 @@
   import { parse, simulate, evaluate } from "liminal";
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
-  import RotateCcw from "lucide-svelte/icons/rotate-ccw";
-  import ChevronLeft from "lucide-svelte/icons/chevron-left";
-  import ChevronRight from "lucide-svelte/icons/chevron-right";
-  import ChevronsRight from "lucide-svelte/icons/chevrons-right";
-  import ChevronDown from "lucide-svelte/icons/chevron-down";
-  import Play from "lucide-svelte/icons/play";
-  import Pause from "lucide-svelte/icons/pause";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+  import ChevronLeft from "@lucide/svelte/icons/chevron-left";
+  import ChevronRight from "@lucide/svelte/icons/chevron-right";
+  import ChevronsRight from "@lucide/svelte/icons/chevrons-right";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import Play from "@lucide/svelte/icons/play";
+  import Pause from "@lucide/svelte/icons/pause";
 
-  export let initialSource = "";
-  export let initialName = "";
-  export let examples: { name: string; blurb?: string; source: string }[] = [];
+  type Example = { name: string; blurb?: string; source: string };
+
+  let {
+    initialSource = "",
+    initialName = "",
+    examples = [] as Example[],
+  }: {
+    initialSource?: string;
+    initialName?: string;
+    examples?: Example[];
+  } = $props();
 
   const MIN_LINES = 20;
   const LINE_HEIGHT = 19.5;
   const VPAD = 28;
   const MIN_TEXTAREA_HEIGHT = MIN_LINES * LINE_HEIGHT + VPAD;
 
-  let textareaEl: HTMLTextAreaElement | null = null;
-  let source = initialSource;
-  let currentName = initialName;
-  let menuOpen = false;
-  let frames: Frame[] = [];
-  let frameIndex = 0;
-  let playing = false;
-  let speed = 6;
+  let textareaEl: HTMLTextAreaElement | null = $state(null);
+  let source = $state(initialSource);
+  let currentName = $state(initialName);
+  let menuOpen = $state(false);
+  let frames: Frame[] = $state([]);
+  let frameIndex = $state(0);
+  let playing = $state(false);
+  let speed = $state(6);
   let timer: ReturnType<typeof setInterval> | null = null;
 
-  $: program = parse(source);
-  $: rows = Math.max(program.rows, 1);
-  $: cols = Math.max(program.cols, 1);
+  const program = $derived(parse(source));
+  const rows = $derived(Math.max(program.rows, 1));
+  const cols = $derived(Math.max(program.cols, 1));
 
   function computeFrames(): Frame[] {
     return [...simulate(program)];
@@ -79,7 +87,7 @@
     frameIndex = frames.length - 1;
   }
 
-  function loadExample(e: { name: string; source: string }) {
+  function loadExample(e: Example) {
     stop();
     source = e.source;
     currentName = e.name;
@@ -113,7 +121,8 @@
     loadExample(examples[idx]!);
   }
 
-  function toggleMenu() {
+  function toggleMenu(event: MouseEvent) {
+    event.stopPropagation();
     menuOpen = !menuOpen;
   }
 
@@ -153,28 +162,31 @@
     };
   });
 
-  $: if (source) {
+  $effect(() => {
+    source;
     stop();
     frames = [];
     frameIndex = 0;
-  }
+  });
 
-  $: currentFrame = frames[frameIndex] ?? null;
-  $: parseErrors = program.errors;
-  $: settled = frames.length > 0 && frameIndex === frames.length - 1;
-  $: evalResult = settled && currentFrame
-    ? evaluate(currentFrame.grid)
-    : { stdout: [], errors: [] };
+  const currentFrame = $derived(frames[frameIndex] ?? null);
+  const parseErrors = $derived(program.errors);
+  const settled = $derived(frames.length > 0 && frameIndex === frames.length - 1);
+  const evalResult = $derived(
+    settled && currentFrame
+      ? evaluate(currentFrame.grid)
+      : { stdout: [] as string[], errors: [] as { row?: number; message: string }[] },
+  );
 
   onDestroy(stop);
 
-  function reactiveSpeed(_s: number) {
+  $effect(() => {
+    speed;
     if (playing) {
       stop();
       play();
     }
-  }
-  $: reactiveSpeed(speed);
+  });
 </script>
 
 <div class="playground">
@@ -186,7 +198,7 @@
           <button
             class="ex-step"
             type="button"
-            on:click={prevExample}
+            onclick={prevExample}
             disabled={examples.length < 2}
             title="previous example"
             aria-label="previous example"
@@ -199,7 +211,7 @@
             type="button"
             aria-haspopup="listbox"
             aria-expanded={menuOpen}
-            on:click|stopPropagation={toggleMenu}
+            onclick={toggleMenu}
           >
             <span class="ex-trigger-label">examples</span>
             <span class="ex-trigger-name">{currentName || "—"}</span>
@@ -207,12 +219,12 @@
           </button>
           {#if menuOpen}
             <div class="ex-panel" role="listbox">
-              {#each examples as e}
+              {#each examples as e (e.name)}
                 <button
                   class="ex-card"
                   class:active={e.name === currentName}
                   type="button"
-                  on:click={() => loadExample(e)}
+                  onclick={() => loadExample(e)}
                 >
                   <div class="ex-card-head">
                     <span class="ex-card-name">{e.name}</span>
@@ -228,7 +240,7 @@
           <button
             class="ex-step"
             type="button"
-            on:click={nextExample}
+            onclick={nextExample}
             disabled={examples.length < 2}
             title="next example"
             aria-label="next example"
@@ -245,7 +257,7 @@
       ></textarea>
       {#if parseErrors.length > 0}
         <div class="errors">
-          {#each parseErrors as err}
+          {#each parseErrors as err (err.row + ":" + err.message)}
             <div>row {err.row + 1}: {err.message}</div>
           {/each}
         </div>
@@ -257,7 +269,7 @@
         <span class="label">grid</span>
         <span class="meta">
           {#if frames.length > 0}
-            tick {currentFrame?.tick ?? 0} / {frames[frames.length - 1].tick}{#if currentFrame && currentFrame.phase >= 0} · phase {currentFrame.phase + 1}{/if}
+            tick {currentFrame?.tick ?? 0} / {frames[frames.length - 1]!.tick}{#if currentFrame && currentFrame.phase >= 0} · phase {currentFrame.phase + 1}{/if}
           {:else}
             (not started)
           {/if}
@@ -270,30 +282,30 @@
   </div>
 
   <div class="controls">
-    <button on:click={() => reset()} title="reset">
+    <button onclick={() => reset()} title="reset">
       <RotateCcw size={14} />
       <span>reset</span>
     </button>
-    <button on:click={stepBack} disabled={frameIndex === 0} title="step back">
+    <button onclick={stepBack} disabled={frameIndex === 0} title="step back">
       <ChevronLeft size={14} />
       <span>back</span>
     </button>
     {#if playing}
-      <button class="btn-accent" on:click={stop} title="pause">
+      <button class="btn-accent" onclick={stop} title="pause">
         <Pause size={14} />
         <span>pause</span>
       </button>
     {:else}
-      <button class="btn-accent" on:click={play} title="play">
+      <button class="btn-accent" onclick={play} title="play">
         <Play size={14} />
         <span>play</span>
       </button>
     {/if}
-    <button on:click={stepForward} disabled={frames.length > 0 && frameIndex >= frames.length - 1} title="step forward">
+    <button onclick={stepForward} disabled={frames.length > 0 && frameIndex >= frames.length - 1} title="step forward">
       <span>step</span>
       <ChevronRight size={14} />
     </button>
-    <button on:click={toFinal} title="settle">
+    <button onclick={toFinal} title="settle">
       <span>settle</span>
       <ChevronsRight size={14} />
     </button>
@@ -311,7 +323,7 @@
       <pre class="stdout">{evalResult.stdout.join("\n")}</pre>
       {#if evalResult.errors.length > 0}
         <div class="errors">
-          {#each evalResult.errors as err}
+          {#each evalResult.errors as err, i (i)}
             <div>{err.row != null ? `row ${err.row + 1}: ` : ""}{err.message}</div>
           {/each}
         </div>
@@ -506,12 +518,12 @@
     font-family: var(--mono);
     font-size: 13px;
     line-height: 19.5px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     background-color: var(--bg-alt);
     background-image:
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: calc(1ch + 0.04em) 19.5px;
+    background-size: 1ch 19.5px;
     background-position: 16px 14px;
     background-attachment: local;
     border: 1px solid var(--rule);

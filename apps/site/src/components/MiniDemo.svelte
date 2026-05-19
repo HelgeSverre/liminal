@@ -4,26 +4,29 @@
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
 
-  export let source: string;
+  let { source }: { source: string } = $props();
 
-  let frames: Frame[] = [];
-  let index = 0;
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let frames: Frame[] = $state([]);
+  let index = $state(0);
+  let timer: ReturnType<typeof setInterval> | ReturnType<typeof setTimeout> | null = null;
 
-  $: program = parse(source);
-  $: rows = Math.max(program.rows, 1);
-  $: cols = Math.max(program.cols, 1);
+  const program = $derived(parse(source));
+  const rows = $derived(Math.max(program.rows, 1));
+  const cols = $derived(Math.max(program.cols, 1));
 
   function loop() {
     frames = [...simulate(program)];
     index = 0;
-    if (timer) clearInterval(timer);
+    if (timer) {
+      clearInterval(timer as ReturnType<typeof setInterval>);
+      clearTimeout(timer as ReturnType<typeof setTimeout>);
+    }
     timer = setInterval(() => {
       if (index < frames.length - 1) {
         index++;
       } else {
-        if (timer) clearInterval(timer);
-        timer = setTimeout(() => loop(), 1600) as unknown as ReturnType<typeof setInterval>;
+        if (timer) clearInterval(timer as ReturnType<typeof setInterval>);
+        timer = setTimeout(() => loop(), 1600);
       }
     }, 260);
   }
@@ -34,14 +37,18 @@
 
   onDestroy(() => {
     if (timer) {
-      clearInterval(timer);
-      clearTimeout(timer);
+      clearInterval(timer as ReturnType<typeof setInterval>);
+      clearTimeout(timer as ReturnType<typeof setTimeout>);
     }
   });
 
-  $: frame = frames[index] ?? null;
-  $: finalFrame = frames[frames.length - 1] ?? null;
-  $: result = finalFrame ? evaluate(finalFrame.grid) : { stdout: [], errors: [] };
+  const frame = $derived(frames[index] ?? null);
+  const finalFrame = $derived(frames[frames.length - 1] ?? null);
+  const result = $derived(
+    finalFrame
+      ? evaluate(finalFrame.grid)
+      : { stdout: [] as string[], errors: [] as { row?: number; message: string }[] },
+  );
 </script>
 
 <div class="mini">

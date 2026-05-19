@@ -30,7 +30,7 @@ const { title = "Liminal", description = "A 2D programming language that falls."
     </script>
   </head>
   <body>
-    <div class="shell">
+    <div class={`shell ${page === "play" ? "shell-wide" : ""}`}>
       <div class="bar">
         <a href="/" class="brand">
           <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
