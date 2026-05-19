@@ -15,39 +15,42 @@ compiler has a physics engine.
 ### §01 — The shape of a program
 
 A Liminal source file is a fixed-width grid of characters. Walls (`#`)
-are scaffolding — they hold their position. Everything else is a piece,
-and pieces are subject to gravity.
+hold their position. Wind markers (`>`, `<`) shape airflow. Everything
+else is a piece, and pieces are subject to gravity.
 
 When you run a program, the source is processed row by row from the top.
-The pieces from each row fall until they hit a wall, a settled piece, or
-the floor. The grid that remains is the program; it is executed top to
-bottom.
+Pieces from each row fall until they hit a wall, a settled piece, or the
+floor. The grid that remains is the program. The interpreter reads it
+from the bottom up — what you wrote first lands lowest and runs first.
+You write top-down; gravity preserves the order.
 
 ```
-####################
 let x = 6
-####################
 let y = 7
-####################
-print x * y
-####################
+print x*y
 ```
 
-Run it. You get `42`.
+Run it. You get `42`. No walls required.
 
-### §02 — Three interesting forces
+### §02 — Four forces
+
+**Gravity.** Pieces from row N fall when phase N begins. Row N+1 doesn't
+start until N has settled. A piece that can't descend stacks upward to
+the lowest free row at its column.
 
 **Drift.** A piece can be tagged with horizontal velocity via
-`<§drift=N §>`. Each tick it falls one row and slides *N* columns. Braces
-scope the drift to a span; without them it applies to the rest of the line.
+`<§drift=N §>`. Each tick it falls one row and slides *N* columns.
+Braces scope the drift to a span; without them it applies to the rest
+of the line.
 
 ```
 <§drift=+2 §>{print}  <§drift=-1 §>{"hi"}
 ```
 
-**Wind.** Matched runs of `>` or `<` form a wind field between them. A
-run of length *N* must close with a run of length *N*. Pieces crossing
-the field gain a *±N* drift impulse for two ticks.
+**Wind.** Matched runs of `>` or `<` form a bracketed field between
+them. A run of length *N* must close with a run of length *N*. Pieces
+that cross the field gain a `±N` drift impulse on the next tick. An
+unmatched run is a compile error.
 
 ```
 >>  blown sideways  >>
@@ -55,7 +58,7 @@ the field gain a *±N* drift impulse for two ticks.
 
 **Coordinate refs.** The expression `@[r, c]` evaluates to the single
 character at row *r*, column *c* of the settled grid. Out-of-bounds and
-walls evaluate to the empty string.
+walls evaluate to the empty string. The grid is its own lookup table.
 
 ```
 print @[3, 5]
@@ -84,12 +87,12 @@ The language ships as TypeScript source — no build step.
 import { run } from "liminal";
 
 const result = run(`
-####################
-print "hello, liminal"
-####################
+let x = 6
+let y = 7
+print x*y
 `);
 
-console.log(result.output.stdout);  // ["hello, liminal"]
+console.log(result.output.stdout);  // ["42"]
 ```
 
 The pipeline is exposed stage by stage if you want to inspect it —
@@ -101,14 +104,16 @@ independently importable from `liminal`.
 Short programs that demonstrate the mechanics. They live in
 [`examples/`](./examples) and are loadable from the playground.
 
-| Program          | What it shows                                                              |
-|------------------|----------------------------------------------------------------------------|
-| `hello`          | A one-row program. No gravity drama — pieces have nowhere to fall.         |
-| `arithmetic`     | Walls hold each statement in place. The classic multi-line program.        |
-| `at-ref`         | `@[r, c]` reads a character from the settled grid. The program reads itself. |
-| `drift`          | A drift directive sends the piece sideways as it falls.                    |
-| `wind`           | A wind field pushes a falling piece one column right before it lands.      |
-| `stack`          | Pieces that land on each other stack upward.                               |
+| Program       | What it shows                                                                               |
+|---------------|---------------------------------------------------------------------------------------------|
+| `hello`       | A one-row program. No falling drama — there is nowhere to fall.                             |
+| `gravity`     | Three prints, no walls. Source order is preserved by bottom-up execution.                   |
+| `pythagoras`  | Multi-step arithmetic. Two legs in `let` bindings, the print row computes the hypotenuse.   |
+| `concat`      | String concatenation with `+`.                                                              |
+| `grid-letter` | `@[r, c]` plucks individual letters out of the print row and reassembles them as a word.    |
+| `drift`       | A drift directive carries a piece sideways as it falls.                                     |
+| `wind`        | A wind field pushes a falling piece one column right before it lands.                       |
+| `shelf`       | A wall as a positional tool — a drifting piece catches on a four-cell shelf.                |
 
 ### §06 — Repository
 
