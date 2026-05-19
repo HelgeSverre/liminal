@@ -382,8 +382,7 @@
     cursor: pointer;
   }
   .ex-trigger:hover {
-    border-color: var(--ink);
-    color: var(--ink);
+    border-color: var(--accent);
   }
   .ex-trigger-label {
     color: var(--ink-3);

@@ -156,8 +156,7 @@ button,
 
 button:hover:not(:disabled),
 .btn:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--accent);
 }
 
 button:active:not(:disabled),
