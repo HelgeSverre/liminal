@@ -3,9 +3,17 @@
   import { parse, simulate, evaluate } from "liminal";
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
+  import RotateCcw from "lucide-svelte/icons/rotate-ccw";
+  import ChevronLeft from "lucide-svelte/icons/chevron-left";
+  import ChevronRight from "lucide-svelte/icons/chevron-right";
+  import ChevronsRight from "lucide-svelte/icons/chevrons-right";
+  import ChevronDown from "lucide-svelte/icons/chevron-down";
+  import Play from "lucide-svelte/icons/play";
+  import Pause from "lucide-svelte/icons/pause";
 
   export let initialSource = "";
-  export let examples: { name: string; source: string }[] = [];
+  export let initialName = "";
+  export let examples: { name: string; blurb?: string; source: string }[] = [];
 
   const MIN_LINES = 20;
   const LINE_HEIGHT = 19.5;
@@ -14,6 +22,8 @@
 
   let textareaEl: HTMLTextAreaElement | null = null;
   let source = initialSource;
+  let currentName = initialName;
+  let menuOpen = false;
   let frames: Frame[] = [];
   let frameIndex = 0;
   let playing = false;
@@ -28,11 +38,10 @@
     return [...simulate(program)];
   }
 
-  function reset(autoRun = false) {
+  function reset() {
     stop();
-    frames = computeFrames();
+    frames = [];
     frameIndex = 0;
-    if (autoRun) play();
   }
 
   function stepForward() {
@@ -70,12 +79,28 @@
     frameIndex = frames.length - 1;
   }
 
-  function loadExample(src: string) {
+  function loadExample(e: { name: string; source: string }) {
     stop();
-    source = src;
+    source = e.source;
+    currentName = e.name;
+    menuOpen = false;
     frames = [];
     frameIndex = 0;
     void resizeTextarea();
+  }
+
+  function toggleMenu() {
+    menuOpen = !menuOpen;
+  }
+
+  function handleDocClick(event: MouseEvent) {
+    if (!menuOpen) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest(".ex-dropdown")) menuOpen = false;
+  }
+
+  function handleEsc(event: KeyboardEvent) {
+    if (event.key === "Escape" && menuOpen) menuOpen = false;
   }
 
   async function resizeTextarea() {
@@ -88,6 +113,12 @@
 
   onMount(() => {
     void resizeTextarea();
+    document.addEventListener("click", handleDocClick);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("click", handleDocClick);
+      document.removeEventListener("keydown", handleEsc);
+    };
   });
 
   $: if (source) {
@@ -113,16 +144,43 @@
 </script>
 
 <div class="playground">
-  <div class="examples">
-    <span class="label">examples</span>
-    {#each examples as e}
-      <button class="ex-btn" on:click={() => loadExample(e.source)}>{e.name}</button>
-    {/each}
-  </div>
-
   <div class="cols">
     <div class="col">
-      <div class="label" style="margin-bottom: 8px;">source.lim</div>
+      <div class="src-head">
+        <span class="label">source.lim</span>
+        <div class="ex-dropdown">
+          <button
+            class="ex-trigger"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={menuOpen}
+            on:click|stopPropagation={toggleMenu}
+          >
+            <span class="ex-trigger-label">examples</span>
+            <span class="ex-trigger-name">{currentName || "—"}</span>
+            <ChevronDown size={13} />
+          </button>
+          {#if menuOpen}
+            <div class="ex-panel" role="listbox">
+              {#each examples as e}
+                <button
+                  class="ex-card"
+                  class:active={e.name === currentName}
+                  type="button"
+                  on:click={() => loadExample(e)}
+                >
+                  <div class="ex-card-head">
+                    <span class="ex-card-name">{e.name}</span>
+                    {#if e.name === currentName}<span class="ex-card-now">current</span>{/if}
+                  </div>
+                  {#if e.blurb}<div class="ex-card-blurb">{e.blurb}</div>{/if}
+                  <pre class="ex-card-src">{e.source}</pre>
+                </button>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      </div>
       <textarea
         bind:value={source}
         bind:this={textareaEl}
@@ -156,15 +214,33 @@
   </div>
 
   <div class="controls">
-    <button on:click={() => reset(false)}>↺ reset</button>
-    <button on:click={stepBack} disabled={frameIndex === 0}>‹ step</button>
+    <button on:click={() => reset()} title="reset">
+      <RotateCcw size={14} />
+      <span>reset</span>
+    </button>
+    <button on:click={stepBack} disabled={frameIndex === 0} title="step back">
+      <ChevronLeft size={14} />
+      <span>back</span>
+    </button>
     {#if playing}
-      <button class="btn-accent" on:click={stop}>⏸ pause</button>
+      <button class="btn-accent" on:click={stop} title="pause">
+        <Pause size={14} />
+        <span>pause</span>
+      </button>
     {:else}
-      <button class="btn-accent" on:click={play}>▸ play</button>
+      <button class="btn-accent" on:click={play} title="play">
+        <Play size={14} />
+        <span>play</span>
+      </button>
     {/if}
-    <button on:click={stepForward} disabled={frames.length > 0 && frameIndex >= frames.length - 1}>step ›</button>
-    <button on:click={toFinal}>▸▸ settle</button>
+    <button on:click={stepForward} disabled={frames.length > 0 && frameIndex >= frames.length - 1} title="step forward">
+      <span>step</span>
+      <ChevronRight size={14} />
+    </button>
+    <button on:click={toFinal} title="settle">
+      <span>settle</span>
+      <ChevronsRight size={14} />
+    </button>
     <div class="speed">
       <span class="label">speed</span>
       <input type="range" min="1" max="9" bind:value={speed} />
@@ -194,12 +270,6 @@
     flex-direction: column;
     gap: 16px;
   }
-  .examples {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
   .label {
     font-family: var(--mono);
     font-size: 11px;
@@ -207,12 +277,118 @@
     color: var(--ink-3);
     text-transform: uppercase;
   }
-  .ex-btn {
-    padding: 4px 10px;
-    font-size: 11px;
+  .src-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 14px;
+  }
+  .ex-dropdown {
+    position: relative;
+  }
+  .ex-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
     font-family: var(--mono);
-    text-transform: none;
+    font-size: 11px;
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .ex-trigger:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .ex-trigger-label {
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .ex-trigger-name {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .ex-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 20;
+    width: min(640px, 95vw);
+    max-height: 460px;
+    overflow-y: auto;
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
+    padding: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  }
+  :root[data-theme="dark"] .ex-panel,
+  :root:not([data-theme="light"]) .ex-panel {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  }
+  .ex-card {
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--rule-soft);
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ex-card:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .ex-card.active {
+    border-color: var(--accent);
+  }
+  .ex-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .ex-card-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
     letter-spacing: 0;
+    text-transform: none;
+  }
+  .ex-card-now {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .ex-card-blurb {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .ex-card-src {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 6px 8px;
+    background: var(--bg-alt);
+    border: 1px solid var(--rule-soft);
+    color: var(--ink-3);
+    white-space: pre;
+    overflow: hidden;
+    max-height: 70px;
+  }
+  @media (max-width: 640px) {
+    .ex-panel { grid-template-columns: 1fr; }
   }
   .cols {
     display: grid;
@@ -281,6 +457,16 @@
     padding: 10px 12px;
     background: var(--bg-alt);
     border: 1px solid var(--rule);
+  }
+  .controls button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+  }
+  .controls button :global(svg) {
+    display: block;
+    flex-shrink: 0;
   }
   .speed {
     display: flex;

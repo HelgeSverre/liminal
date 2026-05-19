@@ -7,14 +7,26 @@ import { resolve } from "node:path";
 const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
 
 const examples = [
-  { name: "hello", source: ex("hello.lim") },
-  { name: "gravity", source: ex("gravity.lim") },
-  { name: "pythagoras", source: ex("pythagoras.lim") },
-  { name: "concat", source: ex("concat.lim") },
-  { name: "grid-letter", source: ex("grid-letter.lim") },
-  { name: "drift", source: ex("drift.lim") },
-  { name: "wind", source: ex("wind.lim") },
-  { name: "shelf", source: ex("shelf.lim") },
+  { name: "hello", blurb: "A one-row program. Nothing to fall.", source: ex("hello.lim") },
+  { name: "gravity", blurb: "Three prints with no walls. Source order is preserved by the fall.", source: ex("gravity.lim") },
+  { name: "pythagoras", blurb: "Two legs in lets, the hypotenuse computed in print(a*a+b*b).", source: ex("pythagoras.lim") },
+  { name: "rectangle", blurb: "Width and height, multiplied.", source: ex("rectangle.lim") },
+  { name: "average", blurb: "Three numbers, parens, division.", source: ex("average.lim") },
+  { name: "celsius", blurb: "Temperature conversion. C × 9 / 5 + 32.", source: ex("celsius.lim") },
+  { name: "power", blurb: "Repeated multiplication. 2 to the fifth.", source: ex("power.lim") },
+  { name: "bmi", blurb: "Body mass index. Weight over height squared.", source: ex("bmi.lim") },
+  { name: "concat", blurb: "Two strings joined with +.", source: ex("concat.lim") },
+  { name: "greeting", blurb: "A bound name, concatenated into a sentence.", source: ex("greeting.lim") },
+  { name: "repeat", blurb: "The same string four times. hahahaha.", source: ex("repeat.lim") },
+  { name: "domain", blurb: "Two strings, an @, an email address.", source: ex("domain.lim") },
+  { name: "grid-letter", blurb: "@[r, c] reads two letters back from the print row.", source: ex("grid-letter.lim") },
+  { name: "spell", blurb: "Three coordinate lookups assemble the word from the print row's variable names.", source: ex("spell.lim") },
+  { name: "echo", blurb: "Read a single character out of the program's own surface.", source: ex("echo.lim") },
+  { name: "drift", blurb: "A drift directive carries the piece sideways as it falls.", source: ex("drift.lim") },
+  { name: "drift-left", blurb: "Drift can be negative.", source: ex("drift-left.lim") },
+  { name: "wind", blurb: "Bracketed wind field. One column of sideways shove.", source: ex("wind.lim") },
+  { name: "wind-strong", blurb: "A strength-2 wind shoves twice as far.", source: ex("wind-strong.lim") },
+  { name: "shelf", blurb: "A wall catches a drifting piece. Not a complete program — a mechanic demo.", source: ex("shelf.lim") },
 ];
 ---
 
@@ -25,5 +37,5 @@ const examples = [
     <p class="lede" style="margin-bottom: 0;">Edit. Drop. Watch what survives.</p>
   </section>
 
-  <Playground client:only="svelte" examples={examples} initialSource={examples[1].source} />
+  <Playground client:only="svelte" examples={examples} initialSource={examples[1].source} initialName={examples[1].name} />
 </Base>

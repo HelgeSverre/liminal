@@ -15,12 +15,12 @@ const driftDemo = `<§drift=+1 §>print "drift"
   <section>
     <h1 class="hero">Liminal.</h1>
     <p class="lede">
-      A programming language where source is a grid, pieces fall under <em>gravity</em>, and the program
-      that runs is whatever lands.
+      A programming language whose source code falls down. You write it; <em>gravity</em> sorts it
+      out. The program that runs is whatever lands.
     </p>
     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px;">
       <a href="/play" style="border-bottom: none;">
-        <button class="btn-accent">▸ Open the playground</button>
+        <button class="btn-accent">Open the playground</button>
       </a>
       <a href="/spec" style="border-bottom: none;">
         <button>Read the spec</button>
@@ -32,18 +32,19 @@ const driftDemo = `<§drift=+1 §>print "drift"
 
   <section>
     <div class="section-mark">§01 — the shape of a program</div>
-    <h2>Source is a grid, gravity is a compiler.</h2>
+    <h2>The grid is the source. The fall is the compile.</h2>
     <div class="prose">
       <p>
-        A Liminal source file is a fixed-width grid of characters. Walls
-        (<code class="inline">#</code>) hold their position. Wind markers
-        (<code class="inline">&gt;</code>, <code class="inline">&lt;</code>) shape airflow. Everything else
-        is a piece, and pieces are subject to gravity.
+        A Liminal source file is a rectangle. Inside it: walls
+        (<code class="inline">#</code>), wind markers
+        (<code class="inline">&gt;</code> and <code class="inline">&lt;</code>), pieces, and a great deal
+        of empty space.
       </p>
       <p>
-        When you run a program, the source is processed row by row from the top. Pieces from each row fall
-        until they hit a wall, a settled piece, or the floor. The grid that remains is the program. The
-        interpreter reads it from the bottom up — what you wrote first lands lowest and runs first.
+        Press run and the pieces fall. Each row drops in lockstep, one tick at a time, stopping when
+        something refuses to move — a wall, a settled neighbor, the floor. Once everything has come to
+        rest, the interpreter reads the grid from the bottom up. What you wrote first lies lowest, and
+        runs first. Source order is preserved by the simple expedient of letting it sink.
       </p>
     </div>
     <div style="margin-top: 22px;">
@@ -58,10 +59,14 @@ const driftDemo = `<§drift=+1 §>print "drift"
     <h2>Gravity, drift, wind, walls.</h2>
     <div class="prose">
       <p>
-        <strong>Drift</strong> — a piece can be tagged with horizontal velocity via
-        <code class="inline">{`<§drift=N §>`}</code>. Each tick it falls one row and slides
-        <em>N</em> columns sideways. Braces scope the drift to a span; without them it applies to the
-        rest of the line.
+        <strong>Gravity.</strong> Pieces fall. There is no opt-out. This is the only law the language
+        enforces without comment.
+      </p>
+      <p>
+        <strong>Drift.</strong>
+        <code class="inline">{`<§drift=N §>`}</code> assigns a span a horizontal velocity of
+        <em>N</em> columns per tick. The piece keeps falling; it just leans while doing it. Drift is
+        consumed by collisions, not by distance.
       </p>
     </div>
     <div style="margin-top: 14px;">
@@ -69,21 +74,19 @@ const driftDemo = `<§drift=+1 §>print "drift"
     </div>
     <div class="prose" style="margin-top: 28px;">
       <p>
-        <strong>Wind</strong> — matched runs of <code class="inline">&gt;</code> or
-        <code class="inline">&lt;</code> form a bracketed field between them. A run of length <em>N</em>
-        must close with a run of length <em>N</em>. Pieces that cross the field gain a
-        <code class="inline">±N</code> drift impulse on the next tick.
+        <strong>Wind.</strong> A matched run of <code class="inline">&gt;</code> (or
+        <code class="inline">&lt;</code>) opens a bracketed field across the row. A piece passing through
+        catches one tick of directional shove and then resumes its own affairs. Weather, briefly.
       </p>
       <p>
-        <strong>Walls</strong> — the <code class="inline">#</code> character is structural. It does not
-        fall, it blocks falling pieces both vertically and laterally, and it is invisible to the parser.
-        Use walls to shelve pieces in the positions a program needs.
+        <strong>Walls.</strong> The <code class="inline">#</code> character does not fall. It blocks
+        pieces that would occupy its cell, in any direction, and the parser cannot see it. Scaffolding
+        for a building the compiler never sees.
       </p>
       <p>
-        <strong>Coordinate refs</strong> — the expression
-        <code class="inline">@[r, c]</code> evaluates to the single character at row <em>r</em>,
-        column <em>c</em> of the settled grid. Out-of-bounds and walls evaluate to the empty string. The
-        grid is its own lookup table.
+        There is also <code class="inline">@[r, c]</code>, which evaluates to whatever character is
+        sitting at row <em>r</em>, column <em>c</em> after the dust settles. The grid is addressable;
+        the program is its own data.
       </p>
     </div>
   </section>
@@ -95,12 +98,14 @@ const driftDemo = `<§drift=+1 §>print "drift"
     <h2>Mostly itself.</h2>
     <div class="prose">
       <p>
-        Liminal is a small, deliberate language. It is not trying to replace anything. It is an art object
-        that argues for treating source code as a spatial artifact rather than a sequence of lines.
+        Liminal is not trying to replace anything. It will not ship your backend. It is small on purpose
+        and useless on purpose, which are different kinds of purpose and worth keeping separate.
       </p>
       <p>
-        Pick it up to feel what a programming language looks like when the compiler has a physics engine.
-        Open the <a href="/play">playground</a>, drop a few statements in, and watch them settle.
+        It is an argument, made in working code, that source is a spatial artifact — that the column a
+        character sits in is part of what it means, and that the order of execution is a fact about
+        geometry. Open the <a href="/play">playground</a>, drop a few statements in, and watch them
+        settle.
       </p>
     </div>
   </section>

@@ -32,7 +32,13 @@ const { title = "Liminal", description = "A 2D programming language that falls."
   <body>
     <div class="shell">
       <div class="bar">
-        <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">▟</span>Liminal</a>
+        <a href="/" class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="16" y="0" width="16" height="16" fill="currentColor"/>
+            <rect x="0" y="16" width="16" height="16" fill="currentColor"/>
+            <rect x="16" y="16" width="16" height="16" fill="currentColor"/>
+          </svg>Liminal
+        </a>
         <nav>
           <a href="/" class={page === "home" ? "active" : ""}>read</a>
           <a href="/play" class={page === "play" ? "active" : ""}>play</a>

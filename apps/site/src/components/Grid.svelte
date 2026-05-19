@@ -94,7 +94,12 @@
 <style>
   .grid-wrap {
     overflow-x: auto;
-    background: var(--bg-alt);
+    background-color: var(--bg-alt);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 0.78em 1.4em;
+    background-position: 32px 12px;
     border: 1px solid var(--rule);
     padding: 12px;
   }

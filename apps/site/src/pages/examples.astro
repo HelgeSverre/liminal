@@ -7,61 +7,34 @@ import { resolve } from "node:path";
 const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
 
 const examples = [
-  {
-    title: "hello",
-    blurb: "A one-row program. No falling drama — there is nowhere to fall.",
-    source: ex("hello.lim"),
-  },
-  {
-    title: "gravity",
-    blurb:
-      "Three prints with no walls. Pieces fall, stack, and execute in source order because Liminal reads the settled grid from the bottom up.",
-    source: ex("gravity.lim"),
-  },
-  {
-    title: "pythagoras",
-    blurb:
-      "Multi-step arithmetic. Two let-bindings provide the legs; the third row reads them and computes the squared hypotenuse.",
-    source: ex("pythagoras.lim"),
-  },
-  {
-    title: "concat",
-    blurb:
-      "Strings combine with the + operator. Each let-binding falls into a clean row beneath, the print row lands on top, evaluation reads bottom-up.",
-    source: ex("concat.lim"),
-  },
-  {
-    title: "grid-letter",
-    blurb:
-      "The grid is its own lookup table. Two coordinate references pluck individual letters out of the print row and reassemble them as a word.",
-    source: ex("grid-letter.lim"),
-  },
-  {
-    title: "drift",
-    blurb:
-      "A drift directive carries the piece sideways as it falls until it catches the floor at an offset column.",
-    source: ex("drift.lim"),
-  },
-  {
-    title: "wind",
-    blurb:
-      "A wind field, bracketed by matched runs of >, pushes a falling piece one column to the right before it lands.",
-    source: ex("wind.lim"),
-  },
-  {
-    title: "shelf",
-    blurb:
-      "A wall as a positional tool: a drifting piece catches on a four-cell shelf and stacks on top of it. The piece alone is not a complete program — this demonstrates the catch mechanic.",
-    source: ex("shelf.lim"),
-  },
+  { title: "hello", blurb: "A one-row program. There is nowhere to fall.", source: ex("hello.lim") },
+  { title: "gravity", blurb: "Three prints with no walls. Pieces fall and stack, but source order survives because the interpreter reads from the bottom up.", source: ex("gravity.lim") },
+  { title: "pythagoras", blurb: "Two legs in let-bindings; the print row computes the squared hypotenuse from variables defined below it.", source: ex("pythagoras.lim") },
+  { title: "rectangle", blurb: "Width times height. The smallest possible multi-step calculation.", source: ex("rectangle.lim") },
+  { title: "average", blurb: "Three numbers, a parenthesised sum, a division.", source: ex("average.lim") },
+  { title: "celsius", blurb: "Temperature conversion via the standard formula.", source: ex("celsius.lim") },
+  { title: "power", blurb: "Repeated multiplication; two to the fifth.", source: ex("power.lim") },
+  { title: "bmi", blurb: "Body mass index. Weight over height squared, the divisor parenthesised.", source: ex("bmi.lim") },
+  { title: "concat", blurb: "Two strings joined with +. The second string carries its own leading space.", source: ex("concat.lim") },
+  { title: "greeting", blurb: "A bound name, concatenated into a sentence after the fact.", source: ex("greeting.lim") },
+  { title: "repeat", blurb: "The same string four times. hahahaha.", source: ex("repeat.lim") },
+  { title: "domain", blurb: "Two strings, an @, an email address.", source: ex("domain.lim") },
+  { title: "grid-letter", blurb: "Two coordinate references pluck letters back from the print row and concatenate them. The program reads itself.", source: ex("grid-letter.lim") },
+  { title: "spell", blurb: "Three coordinate lookups assemble a word from the variable names of the print row.", source: ex("spell.lim") },
+  { title: "echo", blurb: "Read a single character out of the program's own surface.", source: ex("echo.lim") },
+  { title: "drift", blurb: "A drift directive carries the piece sideways as it falls until it catches the floor.", source: ex("drift.lim") },
+  { title: "drift-left", blurb: "Drift accepts negative values. Same mechanism, opposite direction.", source: ex("drift-left.lim") },
+  { title: "wind", blurb: "A strength-1 wind field nudges the falling pieces one column right before they land.", source: ex("wind.lim") },
+  { title: "wind-strong", blurb: "A strength-2 field shoves twice as far.", source: ex("wind-strong.lim") },
+  { title: "shelf", blurb: "A wall catches a drifting piece and the piece stacks on top of it. Demonstrates the mechanic; not a complete statement.", source: ex("shelf.lim") },
 ];
 ---
 
 <Base page="examples" title="Liminal — examples">
   <section>
     <div class="section-mark">examples · gallery</div>
-    <h1 class="hero" style="font-size: 40px;">Eight small programs.</h1>
-    <p class="lede">Each one demonstrates one mechanic.</p>
+    <h1 class="hero" style="font-size: 40px;">Twenty small programs.</h1>
+    <p class="lede">Each one demonstrates a single mechanic.</p>
   </section>
 
   <hr class="rule" />

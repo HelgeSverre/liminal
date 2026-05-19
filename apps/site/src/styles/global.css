@@ -186,9 +186,10 @@ button:disabled {
   color: var(--ink);
   font-weight: 500;
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 6px;
   border-bottom: none;
+  line-height: 1;
 }
 
 .brand:hover {
@@ -197,15 +198,11 @@ button:disabled {
 }
 
 .brand-mark {
-  color: var(--accent);
-  font-size: 22px;
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  text-shadow: 0 0 0 var(--accent);
-  -webkit-text-stroke: 0.6px var(--accent);
-  transform: translateY(1px);
+  width: 13px;
+  height: 13px;
   display: inline-block;
+  flex-shrink: 0;
+  color: var(--accent);
 }
 
 .bar nav {
