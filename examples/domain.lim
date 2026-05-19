@@ -1,0 +1,3 @@
+let u = "you"
+let h = "@example.com"
+print u+h

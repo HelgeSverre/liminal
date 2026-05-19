@@ -1,0 +1,3 @@
+let w = 5
+let h = 3
+print(w*h)

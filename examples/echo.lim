@@ -1,0 +1,2 @@
+let e = @[0,8]
+print "echo "+e

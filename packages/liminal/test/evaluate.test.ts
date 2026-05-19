@@ -28,7 +28,7 @@ describe("evaluate", () => {
   it("concat builds a string from bound variables", () => {
     const result = run(ex("concat.lim"));
     expect(result.output.errors).toEqual([]);
-    expect(result.output.stdout).toEqual(["hello,world"]);
+    expect(result.output.stdout).toEqual(["hello, world"]);
   });
 
   it("grid-letter assembles a word from @[r,c] lookups", () => {

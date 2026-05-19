@@ -1,0 +1,2 @@
+let s = "ha"
+print s+s+s+s
