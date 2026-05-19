@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import ExampleCard from "../components/ExampleCard.svelte";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
+
+const examples = [
+  {
+    title: "hello",
+    blurb: "A one-row program. No falling drama — pieces have nowhere to fall.",
+    source: ex("hello.lim"),
+  },
+  {
+    title: "gravity",
+    blurb: "Three statements with no walls. Pieces fall, stack, and execute in source order because Liminal reads the settled grid from the bottom up.",
+    source: ex("gravity.lim"),
+  },
+  {
+    title: "arithmetic",
+    blurb: "Multi-line program without scaffolding. Each statement falls past the next and lands in the right place.",
+    source: ex("arithmetic.lim"),
+  },
+  {
+    title: "self-reference",
+    blurb: "@[r, c] reads a character from the settled grid. Here, the program reads itself: the variable r is bound to the character at the position it points to.",
+    source: ex("at-ref.lim"),
+  },
+  {
+    title: "drift",
+    blurb: "A drift directive carries the piece sideways as it falls until it catches the floor.",
+    source: ex("drift.lim"),
+  },
+  {
+    title: "wind",
+    blurb: "A wind field, bracketed by matched runs of >, pushes a falling piece one column to the right before it lands.",
+    source: ex("wind.lim"),
+  },
+  {
+    title: "shelf",
+    blurb: "A wall as a positional tool: a drifting piece catches on a four-cell shelf and stacks on top of it. The piece alone is not a valid program — this example demonstrates the catch mechanic.",
+    source: ex("shelf.lim"),
+  },
+];
+---
+
+<Base page="examples" title="Liminal — examples">
+  <section>
+    <h1 class="hero" style="font-size: 56px;">Examples</h1>
+    <p class="lede" style="font-size: 18px;">Short programs that demonstrate the mechanics.</p>
+  </section>
+
+  <section>
+    <div style="display: flex; flex-direction: column; gap: 22px;">
+      {examples.map((e) => <ExampleCard client:visible title={e.title} blurb={e.blurb} source={e.source} />)}
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="marker">▸</span>Play with them</h2>
+    <div class="prose">
+      <p>
+        The <a href="/play">playground</a> loads any of these as a starting point. Edit them, change the
+        walls, add drift, see what falls where.
+      </p>
+    </div>
+  </section>
+</Base>

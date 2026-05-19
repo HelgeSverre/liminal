@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import Playground from "../components/Playground.svelte";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
+
+const examples = [
+  { name: "hello", source: ex("hello.lim") },
+  { name: "gravity", source: ex("gravity.lim") },
+  { name: "arithmetic", source: ex("arithmetic.lim") },
+  { name: "self-reference", source: ex("at-ref.lim") },
+  { name: "drift", source: ex("drift.lim") },
+  { name: "wind", source: ex("wind.lim") },
+  { name: "shelf", source: ex("shelf.lim") },
+];
+---
+
+<Base page="play" title="Liminal — playground">
+  <section style="margin-bottom: 24px;">
+    <h1 class="hero" style="font-size: 48px; margin-bottom: 10px;">Playground</h1>
+    <p style="color: var(--ink-soft); margin: 0;">
+      Edit. Cross the threshold. Watch what survives.
+    </p>
+  </section>
+
+  <Playground client:only="svelte" examples={examples} initialSource={examples[1].source} />
+</Base>

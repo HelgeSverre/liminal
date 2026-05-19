@@ -1,0 +1,40 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  page?: "home" | "play" | "spec" | "examples";
+}
+
+const { title = "Liminal", description = "A 2D programming language that falls.", page = "home" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="shell">
+      <div class="bar">
+        <a href="/" style="color: var(--ink); border-bottom: none;">Liminal · v0.0.1</a>
+        <nav>
+          <a href="/" class={page === "home" ? "active" : ""}>read</a>
+          <a href="/play" class={page === "play" ? "active" : ""}>play</a>
+          <a href="/spec" class={page === "spec" ? "active" : ""}>spec</a>
+          <a href="/examples" class={page === "examples" ? "active" : ""}>examples</a>
+        </nav>
+      </div>
+      <slot />
+      <div class="footer">
+        <span>Liminal Foundation · Bergen</span>
+        <span>Mind the gravity</span>
+      </div>
+    </div>
+  </body>
+</html>

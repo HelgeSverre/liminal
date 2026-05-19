@@ -1,0 +1,100 @@
+---
+import Base from "../layouts/Base.astro";
+import MiniDemo from "../components/MiniDemo.svelte";
+
+const canonical = `let x = 6
+let y = 7
+print x*y`;
+---
+
+<Base page="home" title="Liminal — a 2D programming language">
+  <section>
+    <h1 class="hero">Liminal.</h1>
+    <p class="lede">
+      A programming language where source is a grid, pieces fall under gravity, and the program that runs is whatever lands.
+    </p>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px;">
+      <a href="/play" style="border-bottom: none;">
+        <button style="border-color: var(--accent); color: var(--accent);">▸ Open the playground</button>
+      </a>
+      <a href="/spec" style="border-bottom: none;">
+        <button>Read the spec</button>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="marker">§01</span>The shape of a program</h2>
+    <div class="prose">
+      <p>
+        A Liminal source file is a fixed-width grid of characters. Walls (<code class="inline">#</code>) are
+        scaffolding — they hold their position. Everything else is a piece, and pieces are subject to gravity.
+      </p>
+      <p>
+        When you run a program, the source is processed row by row from the top. Pieces from each row fall
+        until they hit a wall, a settled piece, or the floor. The grid that remains is the program; the
+        interpreter reads it from the bottom up, so what you wrote first lands lowest and runs first. The
+        canonical program below has no walls — gravity alone is enough.
+      </p>
+    </div>
+    <div style="margin-top: 22px;">
+      <MiniDemo client:visible source={canonical} />
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="marker">§02</span>Three interesting forces</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="label">Drift</div>
+        <p style="margin: 0 0 10px;">
+          A piece can be tagged with horizontal velocity via <code class="inline">{`<§drift=N §>`}</code>. Each
+          tick it falls one row and slides <em>N</em> columns. Braces scope the drift to a span; without them
+          it applies to the rest of the line.
+        </p>
+        <pre class="code" style="font-size: 12px;">{`<§drift=+2 §>{print}  <§drift=-1 §>{"hi"}`}</pre>
+      </div>
+      <div class="card">
+        <div class="label">Wind</div>
+        <p style="margin: 0 0 10px;">
+          Matched runs of <code class="inline">&gt;</code> or <code class="inline">&lt;</code> form a wind field
+          between them. A run of length <em>N</em> must close with a run of length <em>N</em>. Pieces crossing
+          the field gain a <em>±N</em> drift impulse for two ticks.
+        </p>
+        <pre class="code" style="font-size: 12px;">{">>  blown sideways  >>"}</pre>
+      </div>
+      <div class="card">
+        <div class="label">Walls</div>
+        <p style="margin: 0 0 10px;">
+          The <code class="inline">#</code> character is structural. It does not fall, it blocks falling pieces
+          both vertically and laterally, and it is invisible to the parser. Use walls to shelve pieces in the
+          positions a program needs.
+        </p>
+        <pre class="code" style="font-size: 12px;">{`##########
+let x = 5
+##########`}</pre>
+      </div>
+      <div class="card">
+        <div class="label">Coordinate refs</div>
+        <p style="margin: 0 0 10px;">
+          The expression <code class="inline">@[r, c]</code> evaluates to the single character at row <em>r</em>,
+          column <em>c</em> of the settled grid. Out-of-bounds and walls evaluate to the empty string.
+        </p>
+        <pre class="code" style="font-size: 12px;">{`print @[3, 5]`}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="marker">§03</span>Why?</h2>
+    <div class="prose">
+      <p>
+        Liminal is a small, deliberate language. It is not trying to replace anything. It is an art object
+        that argues for treating source code as a spatial artifact rather than a sequence of lines.
+      </p>
+      <p>
+        Pick it up to feel what a programming language looks like when the compiler has a physics engine.
+      </p>
+    </div>
+  </section>
+</Base>
