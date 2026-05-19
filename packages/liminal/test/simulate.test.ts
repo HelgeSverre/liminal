@@ -49,4 +49,54 @@ describe("simulate", () => {
     const frames = [...simulate(p)];
     expect(frames.length).toBeGreaterThan(0);
   });
+
+  it("piece without floor settles at its source row", () => {
+    const p = parse("hi");
+    const g = settle(p);
+    expect(g[0]!.slice(0, 2).join("")).toBe("hi");
+  });
+
+  it("drifting piece collides with a piece already settled and falls straight", () => {
+    // 'a' falls to (2, 5). 'x' source at (1, 13) with drift -8 would target (2, 5),
+    // but 'a' is in the way, so x falls straight to (2, 13) instead.
+    const p = parse("     a\n<§drift=-8 §>x\n\n###############");
+    const g = settle(p);
+    expect(g[2]![5]).toBe("a");
+    expect(g[2]![13]).toBe("x");
+  });
+
+  it("two pieces in the same source row land beside each other", () => {
+    const p = parse("ab   cd\n#######");
+    const g = settle(p);
+    expect(g[0]!.slice(0, 7).join("")).toBe("ab   cd");
+  });
+
+  it("piece settles flush against the right edge", () => {
+    const p = parse("abc\n###");
+    const g = settle(p);
+    expect(g[0]!.slice(0, 3).join("")).toBe("abc");
+    expect(g[1]!.slice(0, 3).join("")).toBe("###");
+  });
+
+  it("email example settles into a single readable row", () => {
+    const src = [
+      "print",
+      '        "helge"',
+      "                +",
+      '                  "@"',
+      "                       +",
+      '                          "example.com"',
+      "#############################################",
+    ].join("\n");
+    const p = parse(src);
+    const g = settle(p);
+    const row5 = (g[5] ?? []).join("");
+    expect(row5).toMatch(/print\s+"helge"\s+\+\s+"@"\s+\+\s+"example\.com"/);
+  });
+
+  it("scattered pieces on different rows all land on the row above the floor", () => {
+    const p = parse("a\n  b\n    c\n######");
+    const g = settle(p);
+    expect(g[2]!.slice(0, 5).join("")).toBe("a b c");
+  });
 });

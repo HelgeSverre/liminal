@@ -12,7 +12,7 @@
 <article class="example">
   <header>
     <div class="title">{title}</div>
-    <a class="open-link" href="/play">▸ open in playground</a>
+    <a class="open-link" href={`/play?example=${encodeURIComponent(title)}`}>▸ open in playground</a>
   </header>
   <p class="blurb">{blurb}</p>
   <div class="cols">

@@ -8,6 +8,8 @@
   import ChevronRight from "lucide-svelte/icons/chevron-right";
   import ChevronsRight from "lucide-svelte/icons/chevrons-right";
   import ChevronDown from "lucide-svelte/icons/chevron-down";
+  import SkipBack from "lucide-svelte/icons/skip-back";
+  import SkipForward from "lucide-svelte/icons/skip-forward";
   import Play from "lucide-svelte/icons/play";
   import Pause from "lucide-svelte/icons/pause";
 
@@ -87,6 +89,30 @@
     frames = [];
     frameIndex = 0;
     void resizeTextarea();
+    syncUrl(e.name);
+  }
+
+  function syncUrl(name: string) {
+    if (typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("example", name);
+      window.history.replaceState({}, "", url);
+    } catch {}
+  }
+
+  function prevExample() {
+    if (examples.length < 2) return;
+    const i = examples.findIndex((e) => e.name === currentName);
+    const idx = i < 0 ? 0 : (i - 1 + examples.length) % examples.length;
+    loadExample(examples[idx]!);
+  }
+
+  function nextExample() {
+    if (examples.length < 2) return;
+    const i = examples.findIndex((e) => e.name === currentName);
+    const idx = i < 0 ? 0 : (i + 1) % examples.length;
+    loadExample(examples[idx]!);
   }
 
   function toggleMenu() {
@@ -112,6 +138,14 @@
   }
 
   onMount(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const wanted = params.get("example");
+      if (wanted) {
+        const found = examples.find((e) => e.name === wanted);
+        if (found) loadExample(found);
+      }
+    } catch {}
     void resizeTextarea();
     document.addEventListener("click", handleDocClick);
     document.addEventListener("keydown", handleEsc);
@@ -128,9 +162,11 @@
   }
 
   $: currentFrame = frames[frameIndex] ?? null;
-  $: finalFrame = frames[frames.length - 1] ?? null;
   $: parseErrors = program.errors;
-  $: evalResult = finalFrame ? evaluate(finalFrame.grid) : { stdout: [], errors: [] };
+  $: settled = frames.length > 0 && frameIndex === frames.length - 1;
+  $: evalResult = settled && currentFrame
+    ? evaluate(currentFrame.grid)
+    : { stdout: [], errors: [] };
 
   onDestroy(stop);
 
@@ -148,6 +184,17 @@
     <div class="col">
       <div class="src-head">
         <span class="label">source.lim</span>
+        <div class="ex-nav">
+          <button
+            class="ex-step"
+            type="button"
+            on:click={prevExample}
+            disabled={examples.length < 2}
+            title="previous example"
+            aria-label="previous example"
+          >
+            <SkipBack size={13} />
+          </button>
         <div class="ex-dropdown">
           <button
             class="ex-trigger"
@@ -179,6 +226,17 @@
               {/each}
             </div>
           {/if}
+        </div>
+          <button
+            class="ex-step"
+            type="button"
+            on:click={nextExample}
+            disabled={examples.length < 2}
+            title="next example"
+            aria-label="next example"
+          >
+            <SkipForward size={13} />
+          </button>
         </div>
       </div>
       <textarea
@@ -283,6 +341,32 @@
     justify-content: space-between;
     margin-bottom: 8px;
     gap: 14px;
+  }
+  .ex-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ex-step {
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
+    color: var(--ink-3);
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color var(--t-fast), border-color var(--t-fast);
+  }
+  .ex-step:hover:not(:disabled) {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .ex-step:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
   }
   .ex-dropdown {
     position: relative;

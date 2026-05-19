@@ -63,4 +63,69 @@ describe("evaluate", () => {
     const result = run('print "a" + "b"');
     expect(result.output.stdout).toEqual(["ab"]);
   });
+
+  it("subtracts", () => {
+    const result = run("print 10 - 3");
+    expect(result.output.stdout).toEqual(["7"]);
+  });
+
+  it("multiplies", () => {
+    const result = run("print 4 * 6");
+    expect(result.output.stdout).toEqual(["24"]);
+  });
+
+  it("divides", () => {
+    const result = run("print 12 / 4");
+    expect(result.output.stdout).toEqual(["3"]);
+  });
+
+  it("respects precedence: + binds looser than *", () => {
+    const result = run("print 1 + 2 * 3");
+    expect(result.output.stdout).toEqual(["7"]);
+  });
+
+  it("parens override precedence", () => {
+    const result = run("print (1 + 2) * 3");
+    expect(result.output.stdout).toEqual(["9"]);
+  });
+
+  it("unary negation evaluates", () => {
+    const result = run("print -5 + 8");
+    expect(result.output.stdout).toEqual(["3"]);
+  });
+
+  it("division by zero is a runtime error", () => {
+    const result = run("print 1 / 0");
+    expect(result.output.errors.length).toBeGreaterThan(0);
+    expect(result.output.errors[0]!.message).toMatch(/division by zero/);
+  });
+
+  it("@[r,c] out of bounds returns empty string", () => {
+    const result = run('print "x" + @[99, 99]');
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["x"]);
+  });
+
+  it("@[r,c] on a wall cell returns empty string", () => {
+    const result = run('print "(" + @[1, 0] + ")"\n##############################');
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["()"]);
+  });
+
+  it("num() on non-numeric throws", () => {
+    const result = run('print num("nope")');
+    expect(result.output.errors.length).toBeGreaterThan(0);
+    expect(result.output.errors[0]!.message).toMatch(/non-numeric/);
+  });
+
+  it("number + string concatenates by coercion", () => {
+    const result = run('print 1 + "a"');
+    expect(result.output.stdout).toEqual(["1a"]);
+  });
+
+  it("email example produces the address", () => {
+    const result = run(ex("email.lim"));
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["helge@example.com"]);
+  });
 });
