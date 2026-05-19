@@ -190,10 +190,8 @@
             disabled={examples.length < 2}
             title="previous example"
             aria-label="previous example"
-            style="anchor-name: --ex-prev"
           >
             <ChevronLeft size={13} />
-            <span class="tip" data-for="--ex-prev">previous example</span>
           </button>
         <div class="ex-dropdown">
           <button
@@ -234,10 +232,8 @@
             disabled={examples.length < 2}
             title="next example"
             aria-label="next example"
-            style="anchor-name: --ex-next"
           >
             <ChevronRight size={13} />
-            <span class="tip" data-for="--ex-next">next example</span>
           </button>
         </div>
       </div>
@@ -361,7 +357,6 @@
     justify-content: center;
     cursor: pointer;
     transition: color var(--t-fast), border-color var(--t-fast);
-    position: relative;
   }
   .ex-step:hover:not(:disabled) {
     color: var(--accent);
@@ -370,64 +365,6 @@
   .ex-step:disabled {
     opacity: 0.3;
     cursor: not-allowed;
-  }
-
-  /* Tooltip — descendant span shown on hover/focus. The native `title`
-     attribute stays as a fallback for browsers that ignore the custom
-     tooltip (or for assistive tech / long-press on touch). */
-  .tip {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    background: var(--ink);
-    color: var(--bg);
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    padding: 4px 8px;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateX(-50%) translateY(3px);
-    transition: opacity var(--t-fast), transform var(--t-fast);
-    z-index: 30;
-    border-radius: 2px;
-  }
-  .tip::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    margin-left: -4px;
-    border: 4px solid transparent;
-    border-top-color: var(--ink);
-  }
-  .ex-step:hover:not(:disabled) .tip,
-  .ex-step:focus-visible:not(:disabled) .tip {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-  .ex-step:disabled .tip {
-    display: none;
-  }
-
-  /* Modern progressive enhancement: when the browser supports CSS
-     Anchor Positioning, pin each tooltip to its button via anchor().
-     The anchor-name is set inline on each button (--ex-prev / --ex-next)
-     and matched here by data-for so the tooltip could be lifted out of
-     the button later without changing visual placement. The classic
-     position:absolute fallback above remains correct everywhere else. */
-  @supports (anchor-name: --x) {
-    .tip[data-for="--ex-prev"] {
-      position-anchor: --ex-prev;
-    }
-    .tip[data-for="--ex-next"] {
-      position-anchor: --ex-next;
-    }
-    .tip {
-      bottom: calc(anchor(top) + 8px);
-      left: anchor(center);
-    }
   }
   .ex-dropdown {
     position: relative;
