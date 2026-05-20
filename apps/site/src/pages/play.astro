@@ -28,6 +28,18 @@ const examples = [
   { name: "wind", blurb: "Bracketed wind field. One column of sideways shove.", source: ex("wind.lim") },
   { name: "wind-strong", blurb: "A strength-2 wind shoves twice as far.", source: ex("wind-strong.lim") },
   { name: "shelf", blurb: "A wall catches a drifting piece. Not a complete program — a mechanic demo.", source: ex("shelf.lim") },
+  { name: "caesar", blurb: "Whole print line drifts; @[1,16] reads from itself.", source: ex("caesar.lim") },
+  { name: "collide", blurb: "Opposing wind fields push two halves together to spell 'code'.", source: ex("collide.lim") },
+  { name: "tower", blurb: "Seven letters on seven rows stack into a column that spells Liminal.", source: ex("tower.lim") },
+  { name: "drift-cancel", blurb: "A single wall in the path kills the drift; piece falls straight down.", source: ex("drift-cancel.lim") },
+  { name: "funnel", blurb: "Only the letter aligned with the wall's gap makes it to the floor below.", source: ex("funnel.lim") },
+  { name: "scoped", blurb: "Drift directive with braces shifts only the string inside a let statement.", source: ex("scoped.lim") },
+  { name: "bounce", blurb: "Right-wind then left-wind cancel out. Piece lands at its original column.", source: ex("bounce.lim") },
+  { name: "redact", blurb: "Walls censor four of five letters; only one passes through.", source: ex("redact.lim") },
+  { name: "stairs", blurb: "Drifting piece descends past four staircase pegs without ever being blocked.", source: ex("stairs.lim") },
+  { name: "multidrift", blurb: "Three scoped drifts on one row fan three letters into three columns.", source: ex("multidrift.lim") },
+  { name: "rain", blurb: "A row of dots all drift +1 together, landing diagonally.", source: ex("rain.lim") },
+  { name: "dropbox", blurb: "Alternating wall pegs let some letters slip through and catch others.", source: ex("dropbox.lim") },
 ];
 ---
 
