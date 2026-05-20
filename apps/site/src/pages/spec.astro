@@ -45,6 +45,12 @@ import Base from "../layouts/Base.astro";
         <code class="inline">{`<§drift=N §>`}</code>, where <em>N</em> is a signed integer.
       </p>
       <p>
+        Spaces break pieces. A string literal that contains a space (like
+        <code class="inline">"hello world"</code>) is therefore not one piece but two
+        (<code class="inline">"hello</code> and <code class="inline">world"</code>) — they fall
+        independently and the bottom row has to read them as a valid expression on its own.
+      </p>
+      <p>
         A directive followed by <code class="inline">{`{...}`}</code> scopes the drift to the braced span;
         drift reverts to the prior value after the closing brace. A directive without braces applies the
         drift to the rest of the line, or until a subsequent directive.
@@ -60,7 +66,7 @@ import Base from "../layouts/Base.astro";
 
   <section>
     <div class="section-mark">§03 — falling</div>
-    <h2>Row by row, tick by tick.</h2>
+    <h2>Falling sand, not Tetris.</h2>
     <div class="prose">
       <p>
         Falling proceeds row by row from the top. The pieces of row <em>N</em> begin falling at the
@@ -72,12 +78,18 @@ import Base from "../layouts/Base.astro";
         <code class="inline">drift + impulse</code> columns sideways.
       </p>
       <ul>
-        <li><strong>Move</strong> if the diagonal destination is clear.</li>
-        <li><strong>Lateral collision</strong> if only the diagonal is blocked — the piece falls
-          straight down, drift becomes <code class="inline">0</code>, and any wind impulse is cleared.</li>
-        <li><strong>Settle</strong> if neither move is possible. The piece locks in place; if its current
-          position is itself occupied, it stacks upward to the lowest free row at the same column.</li>
+        <li><strong>Move</strong> if the diagonal destination is clear of walls.</li>
+        <li><strong>Lateral collision</strong> if only the diagonal is blocked by a wall — the piece
+          falls straight down, drift becomes <code class="inline">0</code>, and any wind impulse is
+          cleared.</li>
+        <li><strong>Settle</strong> if neither move is possible. The piece locks in place at its
+          current row.</li>
       </ul>
+      <p>
+        Crucially, settled pieces don't block other falling pieces. A piece can pass straight through
+        whatever's already there. On settle it <strong>overwrites</strong> the cells it occupies — last
+        writer wins per column. Walls are the only thing that stop a piece from reaching the floor.
+      </p>
     </div>
   </section>
 
@@ -110,21 +122,21 @@ import Base from "../layouts/Base.astro";
 
   <section>
     <div class="section-mark">§05 — the language</div>
-    <h2>Bottom-up, one statement per row.</h2>
+    <h2>The bottom row is the program.</h2>
     <div class="prose">
       <p>
-        After all rows have settled, the grid is the program. Walls and wind markers are treated as
-        whitespace by the tokenizer; everything else forms tokens.
+        After everything has settled, the program is the single bottom row of the grid. Whatever ends
+        up there — composed of one piece, a dozen pieces, walls, overwrites — is tokenized and run as
+        one statement. Everything above is scaffolding: the eye sees it, the interpreter does not.
+        Walls and wind markers are treated as whitespace by the tokenizer; everything else forms tokens.
       </p>
       <p>
-        Execution reads the settled grid from the bottom up. Pieces from earlier source rows fall first
-        and end up below pieces from later source rows, so reading bottom-up makes source order and
-        execution order coincide. A program written top-down —
-        <code class="inline">let x = 6</code> on row 0, <code class="inline">print x</code> on row 1 —
-        will define <em>x</em> before printing it, even though after gravity the print sits at the top
-        of the grid.
+        This makes a Liminal program a small puzzle. You arrange pieces at the top of the source so
+        that what lands on the floor reads as a valid expression. Multiple source rows can contribute
+        to the same floor row by landing in different columns, and later rows overwrite earlier ones
+        when they overlap.
       </p>
-      <p>One statement per row.</p>
+      <p>The statement on the floor is one of:</p>
       <ul>
         <li><code class="inline">let NAME = EXPR</code> — bind a name in the global environment.</li>
         <li><code class="inline">print EXPR</code> — append a line to stdout.</li>

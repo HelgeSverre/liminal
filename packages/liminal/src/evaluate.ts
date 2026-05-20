@@ -5,18 +5,28 @@ import type { EvalOutput, RuntimeError } from "./types.js";
 type Value = number | string;
 
 export function evaluate(grid: string[][]): EvalOutput {
-  const { tokensByRow, errors: lexErrors } = tokenize(grid);
-  const { statements, errors: parseErrors } = buildAst(tokensByRow);
-
   const stdout: string[] = [];
   const errors: RuntimeError[] = [];
+
+  // Only the bottom row of the settled grid is the program.
+  // Everything above is scaffolding the eye sees but the interpreter
+  // doesn't. Tokenize and parse just that row.
+  const lastRow = grid.length - 1;
+  if (lastRow < 0) return { stdout, errors };
+
+  const slice: string[][] = [];
+  for (let i = 0; i <= lastRow; i++) slice.push([]);
+  slice[lastRow] = grid[lastRow] ?? [];
+
+  const { tokensByRow, errors: lexErrors } = tokenize(slice);
+  const { statements, errors: parseErrors } = buildAst(tokensByRow);
+
   for (const e of lexErrors) errors.push({ message: e.message, row: e.row });
   for (const e of parseErrors) errors.push({ message: e.message, row: e.row });
 
   const env = new Map<string, Value>();
-
-  for (let i = statements.length - 1; i >= 0; i--) {
-    const stmt = statements[i]!;
+  const stmt = statements[lastRow];
+  if (stmt && stmt.kind !== "empty") {
     try {
       runStmt(stmt, env, grid, stdout);
     } catch (e) {

@@ -5,6 +5,7 @@ export { tokenize } from "./tokenize.js";
 export { buildAst } from "./ast.js";
 export { evaluate } from "./evaluate.js";
 export { run } from "./run.js";
+export { renderGif, type RenderGifOptions } from "./render-gif.js";
 
 export type {
   Piece,

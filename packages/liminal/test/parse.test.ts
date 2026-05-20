@@ -86,23 +86,17 @@ describe("parse", () => {
     expect(p.pieces.find((x) => x.content === "c")?.drift).toBe(5);
   });
 
-  it("emits unterminated-string error and still produces partial piece", () => {
-    const p = parse('print "oops');
-    expect(p.errors.length).toBeGreaterThan(0);
-    expect(p.errors[0]!.message).toMatch(/unterminated string/);
-  });
-
-  it("string with spaces is one contiguous piece", () => {
+  it("strings split on internal spaces (falling-sand model)", () => {
     const p = parse('"hi there"');
-    expect(p.pieces.length).toBe(1);
-    expect(p.pieces[0]!.content).toBe('"hi there"');
+    expect(p.pieces.length).toBe(2);
+    expect(p.pieces.map((x) => x.content).sort()).toEqual(['"hi', 'there"']);
   });
 
-  it("string treats # and > as plain string content (no walls/winds inside)", () => {
-    const p = parse('"a#b>c"');
-    expect(p.walls).toHaveLength(0);
-    expect(p.windCells).toHaveLength(0);
-    expect(p.pieces[0]!.content).toBe('"a#b>c"');
+  it("# and > inside string-looking text are still treated as walls/winds", () => {
+    // No special string handling at the grid-parse layer; tokenizer
+    // catches malformed strings later.
+    const p = parse('"a#b"');
+    expect(p.walls.length).toBe(1);
   });
 
   it("preserves an empty row in the grid height", () => {

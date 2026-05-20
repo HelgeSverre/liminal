@@ -117,18 +117,17 @@ function stepPiece(
 
 function settle(
   s: PieceState,
-  all: PieceState[],
+  _all: PieceState[],
   grid: string[][],
   cols: number,
-  rows: number,
+  _rows: number,
 ): void {
-  let r = s.row;
-  while (r >= 0 && !canPlace(grid, all, s, r, s.col, s.content.length, rows, cols)) {
-    r--;
-  }
-  s.row = r;
   s.settled = true;
-  if (s.row < 0 || s.row >= rows) return;
+  if (s.row < 0 || s.row >= grid.length) return;
+  // Falling-sand semantics: settle in place and overwrite. Settled
+  // pieces don't block other pieces from passing through, so there's
+  // no walk-up search here — wherever the piece is, that's where it
+  // stops.
   for (let i = 0; i < s.content.length; i++) {
     const c = s.col + i;
     if (c < 0 || c >= cols) continue;
@@ -149,10 +148,15 @@ function canPlace(
   if (row < 0 || row >= rows) return false;
   if (col < 0) return false;
   if (col + len > cols) return false;
+  // Only walls (and grid edges) block a falling piece. Settled pieces
+  // from earlier phases are passed through and overwritten on settle.
   for (let i = 0; i < len; i++) {
     const cell = grid[row]![col + i];
-    if (cell !== " ") return false;
+    if (cell === "#") return false;
   }
+  // Active pieces in the same phase still avoid each other while in
+  // flight (otherwise two pieces in the same tick would draw on top
+  // of each other mid-fall).
   for (const o of all) {
     if (o.id === self.id) continue;
     if (o.settled) continue;

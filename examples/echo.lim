@@ -1,6 +1,6 @@
-let e = @[8,8]
-print "echo "+e
-
+h
+####
+print "echo:"+@[0,0]
 
 
 

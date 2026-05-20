@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from "svelte";
-  import { parse, simulate, evaluate } from "liminal";
+  import { parse, simulate, evaluate, renderGif } from "liminal";
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
@@ -10,6 +10,7 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import Play from "@lucide/svelte/icons/play";
   import Pause from "@lucide/svelte/icons/pause";
+  import Download from "@lucide/svelte/icons/download";
 
   type Example = { name: string; blurb?: string; source: string };
 
@@ -119,6 +120,22 @@
     const i = examples.findIndex((e) => e.name === currentName);
     const idx = i < 0 ? 0 : (i + 1) % examples.length;
     loadExample(examples[idx]!);
+  }
+
+  function downloadGif() {
+    if (playing) return;
+    const allFrames = [...simulate(program)];
+    if (allFrames.length === 0) return;
+    const bytes = renderGif(allFrames, { scale: 12, msPerFrame: 90 });
+    const blob = new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (currentName || "liminal") + ".gif";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function toggleMenu(event: MouseEvent) {
@@ -312,6 +329,10 @@
     <button onclick={toFinal} title="settle">
       <span>settle</span>
       <ChevronsRight size={14} />
+    </button>
+    <button onclick={downloadGif} disabled={playing} title="download as animated GIF">
+      <Download size={14} />
+      <span>gif</span>
     </button>
     <div class="speed">
       <span class="label">speed</span>

@@ -1,5 +1,5 @@
-let n = "Alice"
-print n+", hi!"
+print "Alice, hi!"
+
 
 
 

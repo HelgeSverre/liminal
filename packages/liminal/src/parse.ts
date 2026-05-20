@@ -141,35 +141,6 @@ function scanRow(
       continue;
     }
 
-    if (c === '"') {
-      const start = col;
-      const drift = driftStack[driftStack.length - 1] ?? 0;
-      chars.push({ char: '"', col, drift });
-      directiveMask[col] = true;
-      col++;
-      while (col < line.length && line[col] !== '"') {
-        if (directiveMask[col]) {
-          col++;
-          continue;
-        }
-        chars.push({ char: line[col]!, col, drift });
-        directiveMask[col] = true;
-        col++;
-      }
-      if (col < line.length && line[col] === '"') {
-        chars.push({ char: '"', col, drift });
-        directiveMask[col] = true;
-        col++;
-      } else {
-        lineErrors.push({
-          message: `unterminated string starting at row ${row + 1}, col ${start + 1}`,
-          row,
-          col: start,
-        });
-      }
-      continue;
-    }
-
     if (c === " ") {
       col++;
       continue;

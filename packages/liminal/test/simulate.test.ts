@@ -20,10 +20,22 @@ describe("simulate", () => {
     expect(gridToLines(g)).toEqual(["abc", "###"]);
   });
 
-  it("piece stacks on top of an earlier-phase piece", () => {
+  it("later piece overwrites an earlier one at the floor", () => {
+    // Falling-sand: pieces don't block each other; both fall to the
+    // last row above the walls, and the later phase overwrites.
     const p = parse("aaa\nbbb\n###");
     const g = settle(p);
-    expect(gridToLines(g)).toEqual(["bbb", "aaa", "###"]);
+    expect(gridToLines(g)).toEqual(["", "bbb", "###"]);
+  });
+
+  it("settled piece does not block another piece passing through", () => {
+    // A piece from phase 0 settles above the wall. A piece from phase 1
+    // in the same columns falls straight through it and overwrites at
+    // the same row.
+    const p = parse("aaa\nbbb\n###");
+    const g = settle(p);
+    // bbb overwrote aaa at row 1; aaa is gone
+    expect(g[1]!.slice(0, 3).join("")).toBe("bbb");
   });
 
   it("drift moves a piece horizontally as it falls", () => {
@@ -56,13 +68,12 @@ describe("simulate", () => {
     expect(g[0]!.slice(0, 2).join("")).toBe("hi");
   });
 
-  it("drifting piece collides with a piece already settled and falls straight", () => {
-    // 'a' falls to (2, 5). 'x' source at (1, 13) with drift -8 would target (2, 5),
-    // but 'a' is in the way, so x falls straight to (2, 13) instead.
+  it("drifting piece passes through a settled piece (falling sand)", () => {
+    // 'a' falls to (2, 5). 'x' source at (1, 13) with drift -8 lands
+    // at (2, 5) too — and overwrites 'a' (last writer wins).
     const p = parse("     a\n<§drift=-8 §>x\n\n###############");
     const g = settle(p);
-    expect(g[2]![5]).toBe("a");
-    expect(g[2]![13]).toBe("x");
+    expect(g[2]![5]).toBe("x");
   });
 
   it("two pieces in the same source row land beside each other", () => {
