@@ -1,8 +1,10 @@
 default:
     @just --list
 
-# Bin install target. Override with `BIN_DIR=~/.local/bin just install` if /usr/local/bin isn't writable.
-BIN_DIR := env_var_or_default('BIN_DIR', '/usr/local/bin')
+# Bin install target. Defaults to ~/.local/bin (user-writable, no sudo).
+# Override with `BIN_DIR=/usr/local/bin just install` (needs sudo) or any other
+# directory on your PATH.
+BIN_DIR := env_var_or_default('BIN_DIR', env_var('HOME') / '.local/bin')
 
 deps:
     pnpm install
@@ -13,7 +15,8 @@ install:
     mkdir -p {{BIN_DIR}}
     ln -sf "$(pwd)/packages/liminal/dist/cli.js" {{BIN_DIR}}/liminal
     chmod +x {{BIN_DIR}}/liminal
-    @echo "installed → $({{BIN_DIR}}/liminal --version) at {{BIN_DIR}}/liminal"
+    @echo "installed → {{BIN_DIR}}/liminal ($({{BIN_DIR}}/liminal --version))"
+    @case ":$PATH:" in *":{{BIN_DIR}}:"*) ;; *) echo "note: {{BIN_DIR}} is not on your PATH. add this to your shell profile:" ; echo "    export PATH=\"{{BIN_DIR}}:\$PATH\"" ;; esac
 
 # Remove the symlinked CLI.
 uninstall:
