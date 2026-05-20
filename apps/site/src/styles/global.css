@@ -431,9 +431,14 @@ pre.code,
 pre.codeblock {
   font-family: var(--mono);
   font-size: 13px;
-  line-height: 1.55;
-  letter-spacing: 0.04em;
-  background: var(--bg-alt);
+  line-height: 19.5px;
+  letter-spacing: 0;
+  background-color: var(--bg-alt);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 1ch 19.5px;
+  background-position: 16px 14px;
   border: 1px solid var(--rule);
   padding: 14px 16px;
   margin: 0 0 18px;

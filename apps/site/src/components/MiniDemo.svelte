@@ -96,9 +96,15 @@
   .code {
     font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 19.5px;
+    letter-spacing: 0;
     margin: 0;
-    background: var(--bg-alt);
+    background-color: var(--bg-alt);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 1ch 19.5px;
+    background-position: 14px 12px;
     border: 1px solid var(--rule);
     padding: 12px 14px;
     white-space: pre;
