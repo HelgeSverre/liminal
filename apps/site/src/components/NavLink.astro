@@ -1,0 +1,28 @@
+---
+interface Props {
+  href: string;
+  /** When true, only an exact pathname match counts as active. */
+  exact?: boolean;
+  prefetch?: boolean;
+}
+
+const { href, exact = false, prefetch = true } = Astro.props;
+
+const normalize = (p: string) => (p === "/" ? p : p.replace(/\/$/, ""));
+const current = normalize(Astro.url.pathname);
+const target = normalize(href);
+
+const isActive =
+  exact || target === "/"
+    ? current === target
+    : current === target || current.startsWith(target + "/");
+---
+
+<a
+  href={href}
+  class:list={["nav-link", { active: isActive }]}
+  aria-current={isActive ? "page" : undefined}
+  data-astro-prefetch={prefetch ? "" : undefined}
+>
+  <slot />
+</a>

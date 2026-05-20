@@ -1,13 +1,14 @@
 ---
 import "../styles/global.css";
+import NavLink from "../components/NavLink.astro";
 
 interface Props {
   title?: string;
   description?: string;
-  page?: "home" | "play" | "spec" | "examples";
 }
 
-const { title = "Liminal", description = "A 2D programming language that falls.", page = "home" } = Astro.props;
+const { title = "Liminal", description = "A 2D programming language that falls." } = Astro.props;
+const isPlayPage = Astro.url.pathname.replace(/\/$/, "") === "/play";
 ---
 
 <!doctype html>
@@ -30,7 +31,7 @@ const { title = "Liminal", description = "A 2D programming language that falls."
     </script>
   </head>
   <body>
-    <div class={`shell ${page === "play" ? "shell-wide" : ""}`}>
+    <div class={`shell ${isPlayPage ? "shell-wide" : ""}`}>
       <div class="bar">
         <a href="/" class="brand">
           <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -40,10 +41,10 @@ const { title = "Liminal", description = "A 2D programming language that falls."
           </svg>Liminal
         </a>
         <nav>
-          <a href="/" class={page === "home" ? "active" : ""}>intro</a>
-          <a href="/play" class={page === "play" ? "active" : ""}>playground</a>
-          <a href="/spec" class={page === "spec" ? "active" : ""}>specification</a>
-          <a href="/examples" class={page === "examples" ? "active" : ""}>examples</a>
+          <NavLink href="/" exact>intro</NavLink>
+          <NavLink href="/play">playground</NavLink>
+          <NavLink href="/spec">specification</NavLink>
+          <NavLink href="/examples">examples</NavLink>
           <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle theme">
             <span class="theme-icon theme-icon-sun">☀</span>
             <span class="theme-icon theme-icon-moon">☾</span>
