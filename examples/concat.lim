@@ -1,9 +1,5 @@
-print "hello, world"
-
-
-
-
-
+let phrase = "hello, " + "world"
+print phrase
 
 
 
