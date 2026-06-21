@@ -7,39 +7,38 @@ import { resolve } from "node:path";
 const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
 
 const examples = [
-  { name: "hello", blurb: "A one-row program. Nothing to fall.", source: ex("hello.lim") },
-  { name: "gravity", blurb: "Three prints with no walls. Source order is preserved by the fall.", source: ex("gravity.lim") },
-  { name: "pythagoras", blurb: "Two legs as lets; the squared hypotenuse in the print row.", source: ex("pythagoras.lim") },
-  { name: "rectangle", blurb: "Width and height, multiplied.", source: ex("rectangle.lim") },
-  { name: "average", blurb: "Three numbers, parens, division.", source: ex("average.lim") },
-  { name: "celsius", blurb: "Temperature conversion. C × 9 / 5 + 32.", source: ex("celsius.lim") },
-  { name: "power", blurb: "Repeated multiplication. 2 to the fifth.", source: ex("power.lim") },
-  { name: "bmi", blurb: "Body mass index. Weight over height squared.", source: ex("bmi.lim") },
-  { name: "concat", blurb: "Two strings joined with +.", source: ex("concat.lim") },
-  { name: "greeting", blurb: "A bound name, concatenated into a sentence.", source: ex("greeting.lim") },
-  { name: "repeat", blurb: "The same string four times. hahahaha.", source: ex("repeat.lim") },
-  { name: "domain", blurb: "Two strings, an @, an email address.", source: ex("domain.lim") },
-  { name: "email", blurb: "Scattered pieces fall into a single statement: print, three strings, two plus signs.", source: ex("email.lim") },
-  { name: "grid-letter", blurb: "@[r, c] reads two letters back from the print row.", source: ex("grid-letter.lim") },
-  { name: "spell", blurb: "Three coordinate lookups read variable names back out of the print row.", source: ex("spell.lim") },
-  { name: "echo", blurb: "Read a single character out of the program's own surface.", source: ex("echo.lim") },
-  { name: "drift", blurb: "A drift directive carries the piece sideways as it falls.", source: ex("drift.lim") },
-  { name: "drift-left", blurb: "Drift can be negative.", source: ex("drift-left.lim") },
-  { name: "wind", blurb: "Bracketed wind field. One column of sideways shove.", source: ex("wind.lim") },
-  { name: "wind-strong", blurb: "A strength-2 wind shoves twice as far.", source: ex("wind-strong.lim") },
-  { name: "shelf", blurb: "A wall catches a drifting piece. Not a complete program — a mechanic demo.", source: ex("shelf.lim") },
-  { name: "caesar", blurb: "Whole print line drifts; @[1,16] reads from itself.", source: ex("caesar.lim") },
-  { name: "collide", blurb: "Opposing wind fields push two halves together to spell 'code'.", source: ex("collide.lim") },
-  { name: "tower", blurb: "Seven letters on seven rows stack into a column that spells Liminal.", source: ex("tower.lim") },
-  { name: "drift-cancel", blurb: "A single wall in the path kills the drift; piece falls straight down.", source: ex("drift-cancel.lim") },
-  { name: "funnel", blurb: "Only the letter aligned with the wall's gap makes it to the floor below.", source: ex("funnel.lim") },
-  { name: "scoped", blurb: "Drift directive with braces shifts only the string inside a let statement.", source: ex("scoped.lim") },
-  { name: "bounce", blurb: "Right-wind then left-wind cancel out. Piece lands at its original column.", source: ex("bounce.lim") },
-  { name: "redact", blurb: "Walls censor four of five letters; only one passes through.", source: ex("redact.lim") },
-  { name: "stairs", blurb: "Drifting piece descends past four staircase pegs without ever being blocked.", source: ex("stairs.lim") },
-  { name: "multidrift", blurb: "Three scoped drifts on one row fan three letters into three columns.", source: ex("multidrift.lim") },
-  { name: "rain", blurb: "A row of dots all drift +1 together, landing diagonally.", source: ex("rain.lim") },
-  { name: "dropbox", blurb: "Alternating wall pegs let some letters slip through and catch others.", source: ex("dropbox.lim") },
+  // ── showcases: physics that produces real output ──
+  { name: "collide", blurb: "Opposing wind fields push two halves together; they stack into 'code'. Prints 'merged: code'.", source: ex("collide.lim") },
+  { name: "redact", blurb: "A wall censors four of five falling letters; only one reaches the floor. Prints 'got through: L'.", source: ex("redact.lim") },
+  { name: "funnel", blurb: "Only the letter above the wall's gap falls through. Prints 'fell through: B'.", source: ex("funnel.lim") },
+  { name: "bounce", blurb: "Right-wind then left-wind cancel out; the piece settles at its start column. Prints 'bounced back to: X'.", source: ex("bounce.lim") },
+  { name: "tower", blurb: "Seven letters fall into one column and pile up; read bottom-up they spell Liminal. Prints 'tower: Liminal'.", source: ex("tower.lim") },
+  { name: "dropbox", blurb: "Alternating pegs catch some letters and let others slip deeper. Prints 'left of gap: A'.", source: ex("dropbox.lim") },
+  { name: "drift-cancel", blurb: "A wall blocks a drifting piece's diagonal; it falls straight down. Prints 'X stopped at col X'.", source: ex("drift-cancel.lim") },
+
+  // ── language: the settled grid is a multi-row program ──
+  { name: "gravity", blurb: "Three prints stack intact; read bottom-up, source order survives. Prints 'one', 'two', 'three'.", source: ex("gravity.lim") },
+  { name: "pythagoras", blurb: "Two legs as let rows; a print above them sees both. Prints '25'.", source: ex("pythagoras.lim") },
+  { name: "concat", blurb: "A let row binds a joined string; the print row above reads it back. Prints 'hello, world'.", source: ex("concat.lim") },
+  { name: "email", blurb: "Scattered pieces stack into one print statement. Prints 'helge@example.com'.", source: ex("email.lim") },
+  { name: "grid-letter", blurb: "@[r, c] reads two letters straight out of the grid. Prints 'hi'.", source: ex("grid-letter.lim") },
+  { name: "spell", blurb: "Three @[r, c] lookups spell a word from the grid. Prints 'cat'.", source: ex("spell.lim") },
+  { name: "echo", blurb: "A letter sits as data; @[0, 0] reads it back. Prints 'echo:h'.", source: ex("echo.lim") },
+  { name: "caesar", blurb: "A whole print line drifts right and still parses; @[1, 16] reads from itself. Prints 'shifted by 3, first char = p'.", source: ex("caesar.lim") },
+  { name: "scoped", blurb: "Braced drift shifts only the string inside a let; the line still runs. Prints 'hi'.", source: ex("scoped.lim") },
+  { name: "hello", blurb: "A one-row program. Nothing to fall. Prints 'hello, liminal'.", source: ex("hello.lim") },
+  { name: "rectangle", blurb: "Width and height, multiplied — the baseline expression language. Prints '15'.", source: ex("rectangle.lim") },
+
+  // ── physics: drift and wind mechanics ──
+  { name: "drift-left", blurb: "A negative drift carries a whole print line left; it stays contiguous. Prints 'drift-left'.", source: ex("drift-left.lim") },
+  { name: "wind", blurb: "A strength-1 wind nudges a falling print one column right; it survives. Prints 'blown'.", source: ex("wind.lim") },
+  { name: "drift", blurb: "Cautionary: drift shears the print's operand onto another row, breaking the statement — it errors.", source: ex("drift.lim") },
+
+  // ── render / animation demos: pure physics, no output ──
+  { name: "shelf", blurb: "A wall catches a drifting piece. Animation only, no output.", source: ex("shelf.lim") },
+  { name: "stairs", blurb: "A drifting piece descends past four pegs without ever being blocked. Animation only.", source: ex("stairs.lim") },
+  { name: "multidrift", blurb: "Three scoped drifts (-3, 0, +3) fan three letters into three columns. Animation only.", source: ex("multidrift.lim") },
+  { name: "rain", blurb: "A row of dots all drift +1 together, landing diagonally. Animation only.", source: ex("rain.lim") },
 ];
 ---
 
@@ -50,5 +49,5 @@ const examples = [
     <p class="lede" style="margin-bottom: 0;">Edit. Drop. Watch what survives.</p>
   </section>
 
-  <Playground client:only="svelte" examples={examples} initialSource={examples[1].source} initialName={examples[1].name} />
+  <Playground client:only="svelte" examples={examples} initialSource={examples[0].source} initialName={examples[0].name} />
 </Base>

@@ -48,7 +48,7 @@ import Base from "../layouts/Base.astro";
         Spaces break pieces. A string literal that contains a space (like
         <code class="inline">"hello world"</code>) is therefore not one piece but two
         (<code class="inline">"hello</code> and <code class="inline">world"</code>) — they fall
-        independently and the bottom row has to read them as a valid expression on its own.
+        independently, and wherever they settle has to read as a valid statement on its own.
       </p>
       <p>
         A directive followed by <code class="inline">{`{...}`}</code> scopes the drift to the braced span;
@@ -66,7 +66,7 @@ import Base from "../layouts/Base.astro";
 
   <section>
     <div class="section-mark">§03 — falling</div>
-    <h2>Falling sand, not Tetris.</h2>
+    <h2>Pieces fall and stack.</h2>
     <div class="prose">
       <p>
         Falling proceeds row by row from the top. The pieces of row <em>N</em> begin falling at the
@@ -75,20 +75,29 @@ import Base from "../layouts/Base.astro";
       </p>
       <p>
         Each tick, an active piece attempts to advance one row down and
-        <code class="inline">drift + impulse</code> columns sideways.
+        <code class="inline">drift + impulse</code> columns sideways. A positive
+        <code class="inline">drift</code> or wind impulse moves a piece toward higher column indices
+        (rightward); a negative value moves it toward lower column indices (leftward).
       </p>
       <ul>
-        <li><strong>Move</strong> if the diagonal destination is clear of walls.</li>
-        <li><strong>Lateral collision</strong> if only the diagonal is blocked by a wall — the piece
-          falls straight down, drift becomes <code class="inline">0</code>, and any wind impulse is
-          cleared.</li>
+        <li><strong>Move</strong> if the diagonal destination is clear — no wall, no grid edge, and no
+          other piece occupying it.</li>
+        <li><strong>Lateral collision</strong> if the diagonal step is blocked while the straight-down
+          step is clear. The diagonal is blocked by a wall, by a grid edge, or by another piece still
+          falling in the same phase. The piece falls straight down, drift becomes
+          <code class="inline">0</code>, and any wind impulse is cleared.</li>
         <li><strong>Settle</strong> if neither move is possible. The piece locks in place at its
           current row.</li>
       </ul>
       <p>
-        Crucially, settled pieces don't block other falling pieces. A piece can pass straight through
-        whatever's already there. On settle it <strong>overwrites</strong> the cells it occupies — last
-        writer wins per column. Walls are the only thing that stop a piece from reaching the floor.
+        Pieces <strong>stack</strong>. A falling piece comes to rest on top of whatever is already
+        beneath it — the floor, a wall, or a piece that settled in an earlier phase. It does not pass
+        through and it does not overwrite; a vertical column of pieces piles up. Pieces released in the
+        same phase are mutual obstacles while in flight; pieces from earlier phases are settled
+        obstacles that you stack on. Because earlier source rows fall first and come to rest lowest,
+        later rows pile on top of them. The column a piece settles in is part of what it means: pieces
+        that overlap the rows below them stack together, while a token flung far past everything lands
+        on its own.
       </p>
     </div>
   </section>
@@ -112,8 +121,10 @@ import Base from "../layouts/Base.astro";
       </p>
       <p>
         A piece whose column range overlaps a wind field as it arrives at that row gains an impulse of
-        <code class="inline">direction × strength</code>. The impulse lasts one further tick and then
-        decays. Crossing another field replaces it. Lateral collision clears it.
+        <code class="inline">direction × strength</code> — positive (rightward) for
+        <code class="inline">&gt;</code>, negative (leftward) for <code class="inline">&lt;</code>. The
+        impulse lasts exactly one effective push: it is applied on the tick after it is acquired and
+        then decays. Crossing another field replaces it. Lateral collision clears it.
       </p>
     </div>
   </section>
@@ -122,34 +133,65 @@ import Base from "../layouts/Base.astro";
 
   <section>
     <div class="section-mark">§05 — the language</div>
-    <h2>The bottom row is the program.</h2>
+    <h2>The settled grid is the program.</h2>
     <div class="prose">
       <p>
-        After everything has settled, the program is the single bottom row of the grid. Whatever ends
-        up there — composed of one piece, a dozen pieces, walls, overwrites — is tokenized and run as
-        one statement. Everything above is scaffolding: the eye sees it, the interpreter does not.
-        Walls and wind markers are treated as whitespace by the tokenizer; everything else forms tokens.
+        After everything has settled, the whole grid is the program. Every settled row is tokenized
+        independently — walls and wind markers are treated as whitespace, blank space contributes
+        nothing, and everything else forms tokens. A row is classified by its first token:
+      </p>
+      <ul>
+        <li>A row that begins with <code class="inline">let</code> or <code class="inline">print</code>
+          is one <strong>statement</strong>.</li>
+        <li>A non-empty row whose first token is anything else is inert <strong>data</strong>: the grid
+          holds it so <code class="inline">@[r, c]</code> can read it. Data rows are never executed and
+          are not errors.</li>
+        <li>A row that tokenizes to nothing (all walls and space) is skipped.</li>
+      </ul>
+      <p>
+        The interpreter reads the grid <strong>from the floor up</strong>. Because earlier source rows
+        fall lowest, the statements run in the order you wrote them, and they share a
+        <strong>single environment</strong>. A <code class="inline">let</code> low on the grid is
+        visible to a <code class="inline">print</code> above it — so a program of
+        <code class="inline">let x = 6</code>, then <code class="inline">let y = 7</code>, then
+        <code class="inline">print x*y</code> prints <code class="inline">42</code>.
       </p>
       <p>
         This makes a Liminal program a small puzzle. You arrange pieces at the top of the source so
-        that what lands on the floor reads as a valid expression. Multiple source rows can contribute
-        to the same floor row by landing in different columns, and later rows overwrite earlier ones
-        when they overlap.
+        that what lands on each row reads as a valid statement or as the data a later statement needs.
+        Multiple source rows can contribute to the same settled row by landing in different columns, and
+        pieces that overlap stack into adjacent rows rather than merging onto one.
       </p>
-      <p>The statement on the floor is one of:</p>
+      <p>Statements are:</p>
       <ul>
-        <li><code class="inline">let NAME = EXPR</code> — bind a name in the global environment.</li>
+        <li><code class="inline">let NAME = EXPR</code> — bind a name in the shared environment, visible
+          to every statement that runs after it.</li>
         <li><code class="inline">print EXPR</code> — append a line to stdout.</li>
       </ul>
       <p>Expressions:</p>
       <ul>
         <li>Number literals, string literals (double-quoted), identifiers.</li>
         <li>Arithmetic <code class="inline">+ - * /</code>, with usual precedence.</li>
-        <li><code class="inline">@[r, c]</code> — the character at row <em>r</em>, column <em>c</em> of
-          the settled grid, as a one-character string. Out-of-bounds or wall position evaluates to the
-          empty string.</li>
+        <li><code class="inline">@[r, c]</code> — reads the raw settled grid char at row <em>r</em>,
+          column <em>c</em>, as a one-character string. It reads geometry, not variables. A space cell
+          returns <code class="inline">" "</code>; a wall cell or an out-of-bounds position returns the
+          empty string <code class="inline">""</code>. The tokenizer's mapping of
+          <code class="inline">#</code>/<code class="inline">&lt;</code>/<code class="inline">&gt;</code>
+          to whitespace does <strong>not</strong> apply here — <code class="inline">@[r, c]</code> sees
+          the literal grid.</li>
+        <li><code class="inline">@row(n)</code> — reads a whole settled row as a string. It evaluates
+          <em>n</em> to a row index and returns that row joined into one string, with every wall
+          (<code class="inline">#</code>) turned into a space and trailing whitespace trimmed (the same
+          "walls are geometry, not content" rule as <code class="inline">@[r, c]</code>). An
+          out-of-bounds row returns the empty string <code class="inline">""</code>.</li>
         <li><code class="inline">num(x)</code> — coerce a value to a number. Errors on non-numeric input.</li>
       </ul>
+      <p>
+        Note: <code class="inline">num("")</code> of the empty string returned by an out-of-bounds or
+        wall <code class="inline">@</code> read coerces to <code class="inline">0</code> (JavaScript
+        <code class="inline">Number</code> semantics), so a missing cell reads as zero rather than
+        erroring.
+      </p>
     </div>
   </section>
 

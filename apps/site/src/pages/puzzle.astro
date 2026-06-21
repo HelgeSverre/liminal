@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import PuzzleBoard from "../components/PuzzleBoard.svelte";
+---
+
+<Base title="Liminal — puzzles">
+  <section style="margin-bottom: 32px;">
+    <div class="section-mark">puzzle mode</div>
+    <h1 class="hero hero-sm">Make it land right.</h1>
+    <p class="lede" style="margin-bottom: 0;">
+      Each puzzle starts wrong. Edit the grid, press Drop, and let the physics decide whether the
+      floor reads what was asked.
+    </p>
+  </section>
+
+  <PuzzleBoard client:only="svelte" />
+
+  <hr class="rule" />
+
+  <section>
+    <div class="section-mark">▸ how</div>
+    <h2>Read the floor.</h2>
+    <div class="prose">
+      <p>
+        Liminal runs whatever settles. Pieces fall under gravity and stack on walls, the floor, and
+        each other; the bottom-most rows that begin with <code>let</code> or <code>print</code> are
+        the program. <code>@[r,c]</code> reads a single cell of the settled grid. A puzzle is solved
+        when your arrangement, once dropped, prints exactly the requested line.
+      </p>
+    </div>
+  </section>
+</Base>

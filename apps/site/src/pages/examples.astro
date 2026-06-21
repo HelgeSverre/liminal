@@ -7,46 +7,50 @@ import { resolve } from "node:path";
 const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
 
 const examples = [
-  { title: "hello", blurb: "A one-row program. There is nowhere to fall.", source: ex("hello.lim") },
-  { title: "gravity", blurb: "Three prints with no walls. Pieces fall and stack, but source order survives because the interpreter reads from the bottom up.", source: ex("gravity.lim") },
-  { title: "pythagoras", blurb: "Two legs as let-bindings; the print row computes the squared hypotenuse from variables defined below it.", source: ex("pythagoras.lim") },
-  { title: "rectangle", blurb: "Width times height. The smallest possible multi-step calculation.", source: ex("rectangle.lim") },
-  { title: "average", blurb: "Three numbers, a parenthesised sum, a division.", source: ex("average.lim") },
-  { title: "celsius", blurb: "Temperature conversion via the standard formula.", source: ex("celsius.lim") },
-  { title: "power", blurb: "Repeated multiplication; two to the fifth.", source: ex("power.lim") },
-  { title: "bmi", blurb: "Body mass index. Weight over height squared, the divisor parenthesised.", source: ex("bmi.lim") },
-  { title: "concat", blurb: "Two strings joined with +. The second string carries its own leading space.", source: ex("concat.lim") },
-  { title: "greeting", blurb: "A bound name, concatenated into a greeting.", source: ex("greeting.lim") },
-  { title: "repeat", blurb: "The same string four times. hahahaha.", source: ex("repeat.lim") },
-  { title: "domain", blurb: "Two strings, an @, an email address.", source: ex("domain.lim") },
-  { title: "email", blurb: "Six pieces scattered across six rows. They fall into a single line that reads as a print statement and produces an email address.", source: ex("email.lim") },
-  { title: "grid-letter", blurb: "Two coordinate references pluck letters back from the print row and concatenate them. The program reads itself.", source: ex("grid-letter.lim") },
-  { title: "spell", blurb: "Three coordinate lookups read the variable names back out of the print row and concatenate them into a word.", source: ex("spell.lim") },
-  { title: "echo", blurb: "Read a single character out of the program's own surface.", source: ex("echo.lim") },
-  { title: "drift", blurb: "A drift directive carries the piece sideways as it falls until it catches the floor.", source: ex("drift.lim") },
-  { title: "drift-left", blurb: "Drift accepts negative values. Same mechanism, opposite direction.", source: ex("drift-left.lim") },
-  { title: "wind", blurb: "A strength-1 wind field nudges the falling pieces one column right before they land.", source: ex("wind.lim") },
-  { title: "wind-strong", blurb: "A strength-2 field shoves twice as far.", source: ex("wind-strong.lim") },
-  { title: "shelf", blurb: "A wall catches a drifting piece and the piece stacks on top of it. Demonstrates the mechanic; not a complete statement.", source: ex("shelf.lim") },
-  { title: "caesar", blurb: "An entire print line drifts three columns to the right and lands flush above the floor. The program still parses, and @[1, 16] reads the first character of the shifted print itself.", source: ex("caesar.lim") },
-  { title: "collide", blurb: "Two halves of a word — co and de — sit at opposite ends of the row. Matched wind fields push them toward each other over two rows. They land adjacent and spell 'code', which is recovered by four @[] reads.", source: ex("collide.lim") },
-  { title: "tower", blurb: "Seven letters on seven source rows all fall into column 0. Phase order means source row 0 settles deepest, building a vertical stack. Reading the column bottom-up recovers the original word, 'Liminal'.", source: ex("tower.lim") },
-  { title: "drift-cancel", blurb: "A drifting piece marches sideways until a single wall sticks out into its path. The diagonal step is blocked, the piece falls straight down instead, and its drift is permanently cancelled.", source: ex("drift-cancel.lim") },
-  { title: "funnel", blurb: "Four letters drop onto a wall with a single two-column gap. Only the one aligned with the gap passes through to the floor below; the others stack on the upper wall.", source: ex("funnel.lim") },
-  { title: "scoped", blurb: "<§drift=+N§>{...} only shifts what's inside the braces. The 'hi' string slides five columns to the right while the let-statement scaffolding around it stays put. The line still parses.", source: ex("scoped.lim") },
-  { title: "bounce", blurb: "A piece passes through a wind field that pushes it right, drifts for two ticks, then enters a second field that pushes it back left. It lands at the same column it started.", source: ex("bounce.lim") },
-  { title: "redact", blurb: "Five letters drop onto a wall with two narrow gaps. The walls act as a redaction filter — only one letter survives the censor and lands on the floor below.", source: ex("redact.lim") },
-  { title: "stairs", blurb: "A drifting piece descends past four staircase pegs, each set just out of its path. The drift survives every step because nothing actually blocks the diagonal. Pure physics, no output.", source: ex("stairs.lim") },
-  { title: "multidrift", blurb: "Three letters on one row each carry a different scoped drift: -3, 0, +3. They fan out as they fall and settle in three different columns. Visual only.", source: ex("multidrift.lim") },
-  { title: "rain", blurb: "A row of dots all share the same +1 drift and march together as they fall, landing diagonally above the floor. Visual only.", source: ex("rain.lim") },
-  { title: "dropbox", blurb: "Four letters drop onto an alternating wall of pegs. Some are caught immediately, others slip between pegs and settle one row deeper. A read from column 0 recovers the letter that was blocked.", source: ex("dropbox.lim") },
+  // ── impossible until you press Drop: scatter that settles into a program ──
+  { title: "awaken", blurb: "A meaningless scatter of letters across five rows. Each character falls straight down in its own column; the bottom row assembles into a valid print statement. Prints 'wake up'.", source: ex("awaken.lim") },
+  { title: "descend", blurb: "Characters strewn over five rows with no apparent order. Gravity drops each column independently and the floor becomes the program. Prints 'it falls into place'.", source: ex("descend.lim") },
+  { title: "assemble", blurb: "Pure noise until it lands. Every column settles to the bottom and the settled row parses as one print. Prints 'assembled from chaos'.", source: ex("assemble.lim") },
+
+  // ── showcases: physics that produces real output ──
+  { title: "collide", blurb: "co and de sit at opposite ends of one row. Matched wind fields push the two halves toward each other; they land adjacent and stack into 'code', which four @[] reads recover. Prints 'merged: code'.", source: ex("collide.lim") },
+  { title: "redact", blurb: "Five letters drop onto a wall pierced by narrow gaps. The wall acts as a censor — only the letter aligned with a gap reaches the floor. @[] reads it back. Prints 'got through: L'.", source: ex("redact.lim") },
+  { title: "funnel", blurb: "Four letters fall onto a wall with a single gap. Only the one above the gap passes through to the floor below; the rest rest on the wall. @[] recovers the survivor. Prints 'fell through: B'.", source: ex("funnel.lim") },
+  { title: "bounce", blurb: "A piece crosses a wind field that pushes it right, drifts, then crosses a second field that pushes it back left. It settles at its original column. @[] reads it. Prints 'bounced back to: X'.", source: ex("bounce.lim") },
+  { title: "tower", blurb: "Seven letters on seven rows all fall into column 0. Each piece rests on the one that settled before it, piling into a vertical stack. Because earlier source rows fall lowest, reading the column bottom-up recovers 'Liminal'. Prints 'tower: Liminal'.", source: ex("tower.lim") },
+  { title: "dropbox", blurb: "Four letters drop onto an alternating wall of pegs. Some are caught on top; others slip between pegs and settle deeper. A read from column 0 recovers the letter that was blocked. Prints 'left of gap: A'.", source: ex("dropbox.lim") },
+  { title: "drift-cancel", blurb: "A drifting piece marches sideways until a wall blocks its diagonal step; the drift is cancelled and it falls straight down. @[2, 23] reads where it landed. Prints 'X stopped at col X'.", source: ex("drift-cancel.lim") },
+
+  // ── language: the settled grid is a multi-row program ──
+  { title: "gravity", blurb: "Three prints, no walls. Each row falls and stacks intact; the interpreter reads the grid bottom-up, so the earliest source row runs first. Prints 'one', 'two', 'three' in source order.", source: ex("gravity.lim") },
+  { title: "pythagoras", blurb: "Two legs as let-bindings on their own rows, a print above them. All three rows settle into one shared program; the print sees a and b defined below it. Prints '25'.", source: ex("pythagoras.lim") },
+  { title: "concat", blurb: "A let row binds a joined string; the print row above it reads that variable back. Two rows, one environment. Prints 'hello, world'.", source: ex("concat.lim") },
+  { title: "email", blurb: "Six pieces scattered across six rows. They fall and stack into a single line that reads as one print statement. Prints 'helge@example.com'.", source: ex("email.lim") },
+  { title: "grid-letter", blurb: "Two @[r, c] references pluck letters straight out of the settled grid and concatenate them. The program reads its own surface. Prints 'hi'.", source: ex("grid-letter.lim") },
+  { title: "spell", blurb: "Three @[r, c] lookups read letters out of the grid and concatenate them into a word. Prints 'cat'.", source: ex("spell.lim") },
+  { title: "echo", blurb: "A single letter sits in the grid as data; @[0, 0] reads it back into a print. Prints 'echo:h'.", source: ex("echo.lim") },
+  { title: "caesar", blurb: "An entire print line drifts three columns right and lands flush above the floor, still parsing as one statement. @[1, 16] reads the first character of the shifted line itself. Prints 'shifted by 3, first char = p'.", source: ex("caesar.lim") },
+  { title: "scoped", blurb: "<§drift=+N§>{…} shifts only what's inside the braces. The 'hi' string slides right while the let scaffolding around it stays put; the line still parses and runs. Prints 'hi'.", source: ex("scoped.lim") },
+  { title: "hello", blurb: "A one-row program. There is nowhere to fall. The baseline: the bottom of the grid is a small expression language. Prints 'hello, liminal'.", source: ex("hello.lim") },
+  { title: "rectangle", blurb: "Width times height — the smallest multi-step calculation, evaluated as the one settled row. Prints '15'.", source: ex("rectangle.lim") },
+
+  // ── physics: drift and wind mechanics ──
+  { title: "drift-left", blurb: "A negative drift carries a whole print line three columns left as it falls. It stays contiguous, so it still parses. Prints 'drift-left'.", source: ex("drift-left.lim") },
+  { title: "wind", blurb: "A strength-1 wind field nudges a falling print one column right before it lands. The shift closes the gap but the statement survives. Prints 'blown'.", source: ex("wind.lim") },
+  { title: "drift", blurb: "Cautionary demo: a +1 drift on a whole print row shears its operand off onto another row as the line falls. The remaining fragment no longer parses — it errors with 'expected expression'. Spatial code can break itself.", source: ex("drift.lim") },
+
+  // ── render / animation demos: pure physics, no output ──
+  { title: "shelf", blurb: "A wall catches a drifting piece and it stacks on top. Pure physics — watch it in the playground; it produces no output.", source: ex("shelf.lim") },
+  { title: "stairs", blurb: "A drifting piece descends past four staircase pegs, each just out of its path, so the drift survives every step. Animation only, no output.", source: ex("stairs.lim") },
+  { title: "multidrift", blurb: "Three letters on one row carry scoped drifts of -3, 0, and +3. They fan out as they fall and settle in three columns. Animation only, no output.", source: ex("multidrift.lim") },
+  { title: "rain", blurb: "A row of dots all share a +1 drift and march together as they fall, landing on a diagonal. Animation only, no output.", source: ex("rain.lim") },
 ];
 ---
 
 <Base title="Liminal — examples">
   <section>
     <div class="section-mark">examples · gallery</div>
-    <h1 class="hero hero-sm">Thirty-three small programs.</h1>
+    <h1 class="hero hero-sm">{examples.length} small programs.</h1>
     <p class="lede">Each one demonstrates a single mechanic.</p>
   </section>
 

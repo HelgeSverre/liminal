@@ -11,6 +11,8 @@
   import Play from "@lucide/svelte/icons/play";
   import Pause from "@lucide/svelte/icons/pause";
   import Download from "@lucide/svelte/icons/download";
+  import Share2 from "@lucide/svelte/icons/share-2";
+  import Check from "@lucide/svelte/icons/check";
 
   type Example = { name: string; blurb?: string; source: string };
 
@@ -38,6 +40,9 @@
   let playing = $state(false);
   let speed = $state(6);
   let timer: ReturnType<typeof setInterval> | null = null;
+  let copied = $state(false);
+  let rendering = $state(false);
+  let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   const program = $derived(parse(source));
   const rows = $derived(Math.max(program.rows, 1));
@@ -122,20 +127,59 @@
     loadExample(examples[idx]!);
   }
 
-  function downloadGif() {
-    if (playing) return;
-    const allFrames = [...simulate(program)];
-    if (allFrames.length === 0) return;
-    const bytes = renderGif(allFrames, { scale: 12, msPerFrame: 90 });
-    const blob = new Blob([new Uint8Array(bytes)], { type: "image/gif" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = (currentName || "liminal") + ".gif";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // unicode-safe base64 encode/decode (survives § and friends)
+  function encodeSource(text: string): string {
+    return encodeURIComponent(btoa(unescape(encodeURIComponent(text))));
+  }
+
+  function decodeSource(encoded: string): string {
+    return decodeURIComponent(escape(atob(decodeURIComponent(encoded))));
+  }
+
+  async function downloadGif() {
+    if (playing || rendering) return;
+    rendering = true;
+    try {
+      // yield so the disabled state paints before the (synchronous) render blocks
+      await tick();
+      const allFrames = [...simulate(parse(source))];
+      if (allFrames.length === 0) return;
+      const bytes = renderGif(allFrames, { scale: 10, msPerFrame: 80 });
+      const blob = new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (currentName || "liminal") + ".gif";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      // surface nothing fatal — never crash the playground on a bad render
+    } finally {
+      rendering = false;
+    }
+  }
+
+  async function shareProgram() {
+    if (typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("example");
+      url.hash = "p=" + encodeSource(source);
+      const full = url.toString();
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(full);
+      } else {
+        // fallback: at least reflect it in the address bar
+        window.history.replaceState({}, "", full);
+      }
+      copied = true;
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => (copied = false), 1600);
+    } catch {
+      // clipboard can reject (permissions / insecure context); fail quietly
+    }
   }
 
   function toggleMenu(event: MouseEvent) {
@@ -161,13 +205,39 @@
     textareaEl.style.height = desired + "px";
   }
 
+  function readSharedFromHash(): string | null {
+    if (typeof window === "undefined") return null;
+    try {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) return null;
+      const params = new URLSearchParams(hash);
+      const encoded = params.get("p");
+      if (!encoded) return null;
+      const decoded = decodeSource(encoded);
+      return decoded.length > 0 ? decoded : null;
+    } catch {
+      return null;
+    }
+  }
+
   onMount(() => {
     try {
-      const params = new URLSearchParams(window.location.search);
-      const wanted = params.get("example");
-      if (wanted) {
-        const found = examples.find((e) => e.name === wanted);
-        if (found) loadExample(found);
+      // 1) a shared program in the URL hash wins over everything
+      const shared = readSharedFromHash();
+      if (shared != null) {
+        stop();
+        source = shared;
+        currentName = "shared";
+        frames = [];
+        frameIndex = 0;
+      } else {
+        // 2) otherwise honor ?example=name
+        const params = new URLSearchParams(window.location.search);
+        const wanted = params.get("example");
+        if (wanted) {
+          const found = examples.find((e) => e.name === wanted);
+          if (found) loadExample(found);
+        }
       }
     } catch {}
     void resizeTextarea();
@@ -197,7 +267,10 @@
       : { stdout: [] as string[], errors: [] as { row?: number; message: string }[] },
   );
 
-  onDestroy(stop);
+  onDestroy(() => {
+    stop();
+    if (copyTimer) clearTimeout(copyTimer);
+  });
 
   $effect(() => {
     speed;
@@ -330,14 +403,43 @@
       <span>settle</span>
       <ChevronsRight size={14} />
     </button>
-    <button onclick={downloadGif} disabled={playing} title="download as animated GIF">
+    <button onclick={downloadGif} disabled={playing || rendering} title="download as animated GIF">
       <Download size={14} />
-      <span>gif</span>
+      <span>{rendering ? "rendering…" : "gif"}</span>
+    </button>
+    <button onclick={shareProgram} title="copy a shareable link to this program" class:btn-copied={copied}>
+      {#if copied}
+        <Check size={14} />
+        <span>copied!</span>
+      {:else}
+        <Share2 size={14} />
+        <span>share</span>
+      {/if}
     </button>
     <div class="speed">
       <span class="label">speed</span>
       <input type="range" min="1" max="9" bind:value={speed} />
     </div>
+  </div>
+
+  <div class="scrubber">
+    <span class="label">frame</span>
+    <input
+      type="range"
+      min="0"
+      max={Math.max(frames.length - 1, 0)}
+      bind:value={frameIndex}
+      disabled={frames.length === 0}
+      oninput={stop}
+      aria-label="scrub frames"
+    />
+    <span class="scrub-meta">
+      {#if frames.length > 0}
+        {frameIndex + 1} / {frames.length}
+      {:else}
+        — / —
+      {/if}
+    </span>
   </div>
 
   <div class="output">
@@ -595,6 +697,34 @@
   .speed input {
     width: 110px;
     accent-color: var(--accent);
+  }
+  .btn-copied {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+  }
+  .scrubber {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
+    border-top: none;
+  }
+  .scrubber input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+  .scrubber input[type="range"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .scrub-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    min-width: 64px;
+    text-align: right;
   }
   .output {
     background: var(--bg-alt);
