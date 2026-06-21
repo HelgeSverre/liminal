@@ -5,6 +5,7 @@ export type Expr =
   | { kind: "str"; value: string }
   | { kind: "ident"; name: string }
   | { kind: "at"; rowExpr: Expr; colExpr: Expr }
+  | { kind: "row"; rowExpr: Expr }
   | { kind: "call"; name: string; arg: Expr }
   | { kind: "binop"; op: "+" | "-" | "*" | "/"; lhs: Expr; rhs: Expr }
   | { kind: "neg"; arg: Expr };
@@ -154,6 +155,14 @@ function parseAtom(c: Cursor): Expr {
     return inner;
   }
   if (t.kind === "punct" && t.value === "@") {
+    const next = c.peek();
+    if (next?.kind === "ident" && next.value === "row") {
+      c.next();
+      c.expect("punct", "(");
+      const rowExpr = parseExpr(c);
+      c.expect("punct", ")");
+      return { kind: "row", rowExpr };
+    }
     c.expect("punct", "[");
     const rowExpr = parseExpr(c);
     c.expect("punct", ",");

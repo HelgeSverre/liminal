@@ -112,27 +112,46 @@ function stepPiece(
     return;
   }
 
-  settle(s, all, grid, cols, rows);
+  placePiece(s, grid, cols, rows);
 }
 
-function settle(
+function placePiece(
   s: PieceState,
-  _all: PieceState[],
   grid: string[][],
   cols: number,
-  _rows: number,
+  rows: number,
 ): void {
   s.settled = true;
-  if (s.row < 0 || s.row >= grid.length) return;
-  // Falling-sand semantics: settle in place and overwrite. Settled
-  // pieces don't block other pieces from passing through, so there's
-  // no walk-up search here — wherever the piece is, that's where it
-  // stops.
-  for (let i = 0; i < s.content.length; i++) {
+  const len = s.content.length;
+  // Stacking semantics: the piece rests on top of whatever it landed on
+  // rather than ghosting through it. It may have spawned overlapping a
+  // piece that settled in an earlier phase, so walk up to the first row
+  // where all of its cells are free before writing.
+  let row = Math.min(s.row, rows - 1);
+  while (row > 0 && !rowFree(grid, row, s.col, len, cols)) row--;
+  s.row = row;
+  if (row < 0 || row >= rows) return;
+  for (let i = 0; i < len; i++) {
     const c = s.col + i;
     if (c < 0 || c >= cols) continue;
-    grid[s.row]![c] = s.content[i]!;
+    grid[row]![c] = s.content[i]!;
   }
+}
+
+function rowFree(
+  grid: string[][],
+  row: number,
+  col: number,
+  len: number,
+  cols: number,
+): boolean {
+  if (row < 0 || row >= grid.length) return false;
+  for (let i = 0; i < len; i++) {
+    const c = col + i;
+    if (c < 0 || c >= cols) continue;
+    if (grid[row]![c] !== " ") return false;
+  }
+  return true;
 }
 
 function canPlace(
@@ -148,11 +167,12 @@ function canPlace(
   if (row < 0 || row >= rows) return false;
   if (col < 0) return false;
   if (col + len > cols) return false;
-  // Only walls (and grid edges) block a falling piece. Settled pieces
-  // from earlier phases are passed through and overwritten on settle.
+  // Any occupied cell blocks a falling piece: walls (`#`) and pieces
+  // that settled in an earlier phase. This is what makes pieces stack
+  // instead of ghosting through each other.
   for (let i = 0; i < len; i++) {
     const cell = grid[row]![col + i];
-    if (cell === "#") return false;
+    if (cell !== " ") return false;
   }
   // Active pieces in the same phase still avoid each other while in
   // flight (otherwise two pieces in the same tick would draw on top

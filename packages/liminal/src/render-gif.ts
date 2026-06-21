@@ -129,7 +129,12 @@ export function renderGif(frames: Frame[], opts: RenderGifOptions = {}): Uint8Ar
 
   const first = frames[0]!;
   const rows = first.grid.length;
-  const cols = first.grid[0]?.length ?? 1;
+  // Compute width from the WIDEST row, not just grid[0]. A ragged grid
+  // (rows of differing length) would otherwise clip its longer rows.
+  let cols = 1;
+  for (const row of first.grid) {
+    if (row.length > cols) cols = row.length;
+  }
 
   const width = cols * scale;
   const height = rows * scale;

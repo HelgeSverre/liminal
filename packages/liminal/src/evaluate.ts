@@ -8,30 +8,35 @@ export function evaluate(grid: string[][]): EvalOutput {
   const stdout: string[] = [];
   const errors: RuntimeError[] = [];
 
-  // Only the bottom row of the settled grid is the program.
-  // Everything above is scaffolding the eye sees but the interpreter
-  // doesn't. Tokenize and parse just that row.
-  const lastRow = grid.length - 1;
-  if (lastRow < 0) return { stdout, errors };
-
-  const slice: string[][] = [];
-  for (let i = 0; i <= lastRow; i++) slice.push([]);
-  slice[lastRow] = grid[lastRow] ?? [];
-
-  const { tokensByRow, errors: lexErrors } = tokenize(slice);
+  // The settled grid is the program: every non-empty row is one
+  // statement. Because earlier source rows fall lower, reading the grid
+  // bottom-up replays the program in source order, against one shared
+  // environment, so a `let` low on the grid is visible to a `print`
+  // above it. Walls and empty space tokenize to nothing and are skipped.
+  const { tokensByRow, errors: lexErrors } = tokenize(grid);
   const { statements, errors: parseErrors } = buildAst(tokensByRow);
 
-  for (const e of lexErrors) errors.push({ message: e.message, row: e.row });
-  for (const e of parseErrors) errors.push({ message: e.message, row: e.row });
+  // A settled row is a statement only if it begins with `let` or `print`.
+  // Any other non-empty row is inert data the grid holds for `@[r,c]` to
+  // read — so its parse "errors" are not errors. A row that *does* start
+  // with a keyword but is malformed (e.g. a `print` whose operand drifted
+  // away) is a real error.
+  const isStatementRow = (r: number): boolean => {
+    const first = (tokensByRow[r] ?? [])[0];
+    return first?.kind === "ident" && (first.value === "let" || first.value === "print");
+  };
+
+  for (const e of lexErrors) if (isStatementRow(e.row)) errors.push({ message: e.message, row: e.row });
+  for (const e of parseErrors) if (isStatementRow(e.row)) errors.push({ message: e.message, row: e.row });
 
   const env = new Map<string, Value>();
-  const stmt = statements[lastRow];
-  if (stmt && stmt.kind !== "empty") {
+  for (let r = grid.length - 1; r >= 0; r--) {
+    const stmt = statements[r];
+    if (!stmt || stmt.kind === "empty") continue;
     try {
       runStmt(stmt, env, grid, stdout);
     } catch (e) {
-      const err = e as RuntimeError;
-      errors.push(err);
+      errors.push(e as RuntimeError);
     }
   }
 
@@ -81,10 +86,18 @@ function evalExpr(
       if (ch === undefined || ch === "#") return "";
       return ch;
     }
+    case "row": {
+      const r = toNum(evalExpr(expr.rowExpr, env, grid, row), row);
+      const line = grid[r];
+      if (!line) return "";
+      // Consistent with @[r,c]: walls are geometry, not content, so they
+      // read as spaces. Trailing whitespace is trimmed.
+      return line.join("").replace(/#/g, " ").replace(/\s+$/, "");
+    }
     case "call": {
       const v = evalExpr(expr.arg, env, grid, row);
       if (expr.name === "num") {
-        const n = Number(typeof v === "number" ? v : v);
+        const n = Number(v);
         if (Number.isNaN(n)) {
           throw { message: `num() got non-numeric value`, row } satisfies RuntimeError;
         }

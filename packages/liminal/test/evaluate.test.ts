@@ -13,22 +13,28 @@ describe("evaluate", () => {
     expect(result.output.stdout).toEqual(["hello, liminal"]);
   });
 
-  it("gravity: only the last statement to overwrite the floor runs", () => {
-    const result = run(ex("gravity.lim"));
+  it("runs every settled row bottom-up, sharing one environment", () => {
+    const result = run("let x = 6\nlet y = 7\nprint x*y");
     expect(result.output.errors).toEqual([]);
-    expect(result.output.stdout).toEqual(["three"]);
+    expect(result.output.stdout).toEqual(["42"]);
   });
 
-  it("assemble: multi-source pieces assemble into one statement at the floor", () => {
+  it("preserves source order in output (what you wrote first runs first)", () => {
+    const result = run('print "one"\nprint "two"\nprint "three"');
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["one", "two", "three"]);
+  });
+
+  it("a let binding is readable by a later print", () => {
+    const result = run('let greeting = "hello"\nprint greeting + ", world"');
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["hello, world"]);
+  });
+
+  it("assemble: scattered multi-source pieces assemble into one statement at the floor", () => {
     const result = run(ex("assemble.lim"));
     expect(result.output.errors).toEqual([]);
-    expect(result.output.stdout).toEqual(["hello"]);
-  });
-
-  it("scaffold: walls hold decorative text above the floor; only the floor runs", () => {
-    const result = run(ex("scaffold.lim"));
-    expect(result.output.errors).toEqual([]);
-    expect(result.output.stdout).toEqual(["below"]);
+    expect(result.output.stdout).toEqual(["assembled from chaos"]);
   });
 
   it("pythagoras chains arithmetic across statements", () => {
@@ -136,11 +142,33 @@ describe("evaluate", () => {
     expect(result.output.stdout).toEqual(["1a"]);
   });
 
-  it("email example: floor row is walls only (visual demo)", () => {
-    // email.lim still has the wall row at the bottom, so under the
-    // new floor-eval model it produces no output; the multi-piece
-    // assembly is visible above but the floor row is just `#####`.
-    const result = run(ex("email.lim"));
-    expect(result.output.stdout).toEqual([]);
+  // @row reads a whole settled row. The data lives on row 0, a wall floor
+  // on row 1 holds it there, and the `print` statement falls past the
+  // blank rows to settle on the bottom row (the grid-letter pattern).
+  it("@row(n) reads a whole settled row as a string", () => {
+    const result = run("hi\n####\nprint @row(0)\n\n\n\n\n");
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["hi"]);
   });
+
+  it("@row(n) out of bounds returns an empty string", () => {
+    const result = run('print "[" + @row(99) + "]"');
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["[]"]);
+  });
+
+  it("@row(n) maps walls to spaces and right-trims", () => {
+    // The data row '#a#b#' becomes ' a b ' (walls -> space), then the
+    // trailing wall is trimmed: ' a b'. A wall floor holds it on row 0.
+    const result = run('#a#b#\n#####\nprint "[" + @row(0) + "]"\n\n\n\n\n');
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["[ a b]"]);
+  });
+
+  it("@row(n) accepts a computed (non-literal) row index", () => {
+    const result = run("xy\n####\nprint @row(2 - 2)\n\n\n\n\n");
+    expect(result.output.errors).toEqual([]);
+    expect(result.output.stdout).toEqual(["xy"]);
+  });
+
 });

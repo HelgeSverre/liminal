@@ -67,6 +67,14 @@ describe("buildAst", () => {
     expect(stmt.expr.colExpr.value).toBe(2);
   });
 
+  it("parses @row(EXPR)", () => {
+    const { statements, errors } = ast("print @row(2)");
+    expect(errors).toEqual([]);
+    const stmt = statements[0] as { expr: { kind: string; rowExpr: { kind: string; value: number } } };
+    expect(stmt.expr.kind).toBe("row");
+    expect(stmt.expr.rowExpr).toEqual({ kind: "num", value: 2 });
+  });
+
   it("parses function call", () => {
     const { statements, errors } = ast('print num("42")');
     expect(errors).toEqual([]);
