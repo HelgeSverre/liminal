@@ -1,6 +1,15 @@
-import { GIFEncoder, quantize, applyPalette } from "gifenc";
+import * as gifencNs from "gifenc";
 import type { Frame } from "./types.js";
 import { font } from "./bitmap-font.js";
+
+// gifenc is CommonJS, and the three runtimes disagree on how to expose it:
+// Vite/Astro and the esbuild bundle hang module.exports off the default export
+// (named imports throw "Named export not found"), while vitest exposes the
+// members on the namespace itself. Probe for whichever object actually carries
+// the functions instead of assuming one interop shape.
+const ns = gifencNs as typeof gifencNs & { default?: typeof gifencNs };
+const gifenc = typeof ns.GIFEncoder === "function" ? ns : (ns.default ?? ns);
+const { GIFEncoder, quantize, applyPalette } = gifenc;
 
 export interface RenderGifOptions {
   /** Pixel size of one grid cell. Default 10. */

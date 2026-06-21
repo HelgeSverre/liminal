@@ -4,6 +4,16 @@
   "private": true,
   "type": "module",
   "description": "A 2D programming language where source is a grid, pieces fall under gravity, and the program that runs is whatever lands.",
+  "author": "Helge Sverre <helge.sverre@gmail.com> (https://helgesverre.com)",
+  "license": "MIT",
+  "homepage": "https://liminal-omega.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HelgeSverre/liminal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/HelgeSverre/liminal/issues"
+  },
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -F liminal test",
