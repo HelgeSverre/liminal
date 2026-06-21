@@ -8,3 +8,6 @@ bin
 .vite
 .vercel
 .antigravitycli
+test-results
+playwright-report
+.playwright
