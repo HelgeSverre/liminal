@@ -44,4 +44,29 @@ test.describe("home (/)", () => {
     await page.locator("nav").first().getByRole("link", { name: "playground", exact: true }).click();
     await expect(page).toHaveURL(/\/play\/?$/);
   });
+
+  // Regression: the MiniDemo effect once read+wrote the same `frames` state,
+  // causing `effect_update_depth_exceeded` and freezing the tab once the
+  // below-the-fold (client:visible) demos hydrated on scroll.
+  test("does not throw an effect-update-depth loop when all demos hydrate", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    page.on("console", (m) => {
+      if (m.type() === "error") pageErrors.push(m.text());
+    });
+
+    await page.goto("/");
+    // Scroll through the page so every client:visible MiniDemo hydrates.
+    for (let y = 0; y <= 5000; y += 500) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(250);
+    }
+    await page.waitForTimeout(2000);
+
+    // The main thread must still be responsive (a freeze would time this out),
+    // and nothing should have thrown the update-depth error.
+    await expect(page.evaluate(() => 1 + 1)).resolves.toBe(2);
+    expect(pageErrors.join("\n")).not.toMatch(/effect_update_depth_exceeded|Maximum update depth/);
+    expect(pageErrors).toEqual([]);
+  });
 });

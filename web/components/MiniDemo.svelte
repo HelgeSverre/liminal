@@ -17,18 +17,39 @@
   const STEP_MS = 240; // per-frame cadence while falling
   const HOLD_MS = 1600; // pause on the settled grid before looping
 
-  function start() {
-    try {
-      frames = [...simulate(program)];
-    } catch {
-      frames = [];
+  function stop() {
+    if (raf !== null) {
+      cancelAnimationFrame(raf);
+      raf = null;
     }
+  }
+
+  // Re-seed the loop whenever the source prop changes (and once on mount).
+  // Effects only run in the browser, so requestAnimationFrame is safe here.
+  //
+  // IMPORTANT: this effect must never READ the `frames`/`index` state it writes
+  // — doing so makes the effect depend on its own writes and re-run forever
+  // (Svelte `effect_update_depth_exceeded`, which froze the page). It computes
+  // the frames into a local `seq`, assigns state once, and the rAF loop closes
+  // over `seq` (a plain array) for its length checks.
+  $effect(() => {
+    void source; // dependency: re-seed when the source prop changes
+    stop();
+
+    let seq: Frame[];
+    try {
+      seq = [...simulate(program)];
+    } catch {
+      seq = [];
+    }
+    frames = seq;
     index = 0;
-    if (frames.length <= 1) return; // nothing to animate; show the (possibly single) frame
+    if (seq.length <= 1) return stop; // nothing to animate; show the single frame
 
     let last: number | null = null;
     let acc = 0;
     let holding = false;
+    let i = 0;
     const step = (now: number) => {
       if (last === null) last = now;
       const dt = Math.min(now - last, 250);
@@ -39,30 +60,16 @@
         acc = 0;
         if (holding) {
           holding = false;
-          index = 0;
-        } else if (index < frames.length - 1) {
-          index++;
-          if (index === frames.length - 1) holding = true;
+          i = 0;
+        } else if (i < seq.length - 1) {
+          i++;
+          if (i === seq.length - 1) holding = true;
         }
+        index = i;
       }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-  }
-
-  function stop() {
-    if (raf !== null) {
-      cancelAnimationFrame(raf);
-      raf = null;
-    }
-  }
-
-  // Re-seed the loop whenever the source prop changes (and once on mount).
-  // Effects only run in the browser, so requestAnimationFrame is safe here.
-  $effect(() => {
-    source;
-    stop();
-    start();
     return stop;
   });
 
