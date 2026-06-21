@@ -105,10 +105,27 @@ Re-run all examples against the new runtime, then tag and prune.
 - Locked the "lateral block permanently cancels drift" contract with a test.
 - Documented `num("")` → 0 coercion in the spec.
 
+## Infra & quality (done)
+
+- **Bun, single package** — flattened from the pnpm monorepo: library in `src/`+`test/`,
+  Astro site in `web/` (srcDir), one manifest, `bun run *` for everything. CLI → `bin/`,
+  site → `dist/`. Deploys from repo root on Vercel.
+- **Dependencies bumped** — Astro 6.4.8, Svelte 5.56, vitest 4.1.9, @types/node 26,
+  lucide 1.21; Playwright added.
+- **gifenc cross-runtime import** — namespace + runtime probe so it resolves under
+  Vite/Astro, vitest, and the esbuild bundle (was breaking the dev server).
+- **Quality sweep** — crisp uniform grid cells + smooth piece-fall; rAF playback
+  (no stuck-playing state) + hardened robustness; tightened prose; homepage demos
+  rebuilt to 8–11 rows so gravity/drift visibly plays out.
+- **Playwright e2e** — 9 tests (home, playground settle/scrubber, puzzle solve,
+  examples), green via `bun run test:e2e`.
+- `hashchange` listener for same-page share-link paste — done.
+
 ## Backlog (next)
 
-- `hashchange` listener for same-page share-link paste (above).
+- Visually confirm grid squareness/fall-animation across themes & small screens.
 - Minor a11y: give the playground range/secondary form fields an `id`/`name`.
+- Promote the homepage "scatter" demo to an `examples/*.lim` so it's reusable/tested.
 - Toggles for piece IDs / settle-order overlay in the playground (deferred).
 
 ## Cleanups (fold into the phases above)
