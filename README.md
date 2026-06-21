@@ -67,16 +67,10 @@ print @[3, 5]
 ### §03 — Try it
 
 ```sh
-pnpm install
-pnpm dev         # the site, with a live playground at /play
-pnpm test        # the language test suite
-```
-
-Or, from anywhere with `just`:
-
-```sh
-just dev
-just test
+bun install
+bun run dev      # the site, with a live playground at /play
+bun run test     # the language test suite
+bun run build:cli && node bin/cli.js run examples/tower.lim   # the CLI
 ```
 
 ### §04 — Use it as a library
@@ -117,14 +111,15 @@ Short programs that demonstrate the mechanics. They live in
 
 ### §06 — Repository
 
-| Path                | What lives there                                |
-|---------------------|-------------------------------------------------|
-| `packages/liminal/` | The language. TypeScript, ESM, no build step.   |
-| `apps/site/`        | The site — Astro + Svelte, with the playground. |
-| `examples/`         | Hand-written `.lim` programs.                   |
+| Path         | What lives there                                       |
+|--------------|--------------------------------------------------------|
+| `src/`       | The language. TypeScript, ESM, no build step.          |
+| `test/`      | The vitest suite.                                      |
+| `web/`       | The site — Astro + Svelte, with the playground.        |
+| `examples/`  | Hand-written `.lim` programs.                          |
 
 The grammar and physics are written up in full on the site under
-[`/spec`](./apps/site/src/pages/spec.astro).
+[`/spec`](./web/pages/spec.astro).
 
 ---
 

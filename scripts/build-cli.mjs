@@ -3,7 +3,7 @@ import { chmod } from "node:fs/promises";
 
 await build({
   entryPoints: ["src/cli.ts"],
-  outfile: "dist/cli.js",
+  outfile: "bin/cli.js",
   bundle: true,
   platform: "node",
   target: "node18",
@@ -13,6 +13,6 @@ await build({
   minifyWhitespace: true,
 });
 
-await chmod("dist/cli.js", 0o755);
+await chmod("bin/cli.js", 0o755);
 
-console.log("built dist/cli.js");
+console.log("built bin/cli.js");

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { run } from "../src/run.js";
 
-const ROOT = resolve(__dirname, "../../..");
+const ROOT = resolve(__dirname, "..");
 const ex = (name: string) => readFileSync(resolve(ROOT, "examples", name), "utf-8");
 
 describe("evaluate", () => {

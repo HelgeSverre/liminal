@@ -4,7 +4,7 @@ import Playground from "../components/Playground.svelte";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const ex = (name: string) => readFileSync(resolve("..", "..", "examples", name), "utf-8");
+const ex = (name: string) => readFileSync(resolve("examples", name), "utf-8");
 
 const examples = [
   // ── showcases: physics that produces real output ──
