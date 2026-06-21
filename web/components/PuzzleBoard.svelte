@@ -48,8 +48,25 @@
   let dropped = $state(false);
   let showHint = $state(false);
 
+  type RunResult = ReturnType<typeof run>;
+
   const puzzle = $derived(puzzles[index]!);
-  const result = $derived(dropped ? run(source) : null);
+  const result = $derived.by((): RunResult | null => {
+    if (!dropped) return null;
+    try {
+      return run(source);
+    } catch {
+      // run() reports through result objects, but never let a bad arrangement
+      // crash the board — fall back to an empty, failing result.
+      return {
+        finalGrid: [],
+        output: {
+          stdout: [],
+          errors: [{ message: "could not run this arrangement" }],
+        },
+      } as unknown as RunResult;
+    }
+  });
   const settledText = $derived(
     result
       ? result.finalGrid.map((r) => r.join("").replace(/\s+$/, "")).join("\n")

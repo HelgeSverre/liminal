@@ -22,10 +22,10 @@ import PuzzleBoard from "../components/PuzzleBoard.svelte";
     <h2>Read the floor.</h2>
     <div class="prose">
       <p>
-        Liminal runs whatever settles. Pieces fall under gravity and stack on walls, the floor, and
-        each other; the bottom-most rows that begin with <code>let</code> or <code>print</code> are
-        the program. <code>@[r,c]</code> reads a single cell of the settled grid. A puzzle is solved
-        when your arrangement, once dropped, prints exactly the requested line.
+        Liminal runs whatever settles. Pieces fall and stack — on walls, the floor, and each other —
+        and the settled rows that begin with <code>let</code> or <code>print</code> are the program,
+        read bottom-up. <code>@[r,c]</code> reads a single cell of that grid. A puzzle is solved when
+        your arrangement, once dropped, prints exactly the requested line.
       </p>
     </div>
   </section>

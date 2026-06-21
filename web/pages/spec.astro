@@ -90,14 +90,13 @@ import Base from "../layouts/Base.astro";
           current row.</li>
       </ul>
       <p>
-        Pieces <strong>stack</strong>. A falling piece comes to rest on top of whatever is already
-        beneath it — the floor, a wall, or a piece that settled in an earlier phase. It does not pass
-        through and it does not overwrite; a vertical column of pieces piles up. Pieces released in the
-        same phase are mutual obstacles while in flight; pieces from earlier phases are settled
-        obstacles that you stack on. Because earlier source rows fall first and come to rest lowest,
-        later rows pile on top of them. The column a piece settles in is part of what it means: pieces
-        that overlap the rows below them stack together, while a token flung far past everything lands
-        on its own.
+        Pieces <strong>stack</strong>. A falling piece comes to rest on whatever is beneath it — the
+        floor, a wall, or a piece that settled earlier. It never passes through and never overwrites; a
+        vertical column piles up. Pieces released in the same phase are mutual obstacles in flight;
+        pieces from earlier phases are settled obstacles to stack on. Because earlier source rows fall
+        first and rest lowest, later rows pile on top. The column a piece settles in is part of what it
+        means: a piece that overlaps the rows below it joins their stack, while a token flung far past
+        everything lands on its own.
       </p>
     </div>
   </section>
@@ -157,10 +156,10 @@ import Base from "../layouts/Base.astro";
         <code class="inline">print x*y</code> prints <code class="inline">42</code>.
       </p>
       <p>
-        This makes a Liminal program a small puzzle. You arrange pieces at the top of the source so
-        that what lands on each row reads as a valid statement or as the data a later statement needs.
-        Multiple source rows can contribute to the same settled row by landing in different columns, and
-        pieces that overlap stack into adjacent rows rather than merging onto one.
+        This makes a Liminal program a small puzzle. You arrange pieces at the top so that what lands
+        on each row reads as a valid statement, or as the data a later statement needs. Several source
+        rows can feed one settled row by landing in different columns; pieces that overlap stack into
+        adjacent rows rather than merging onto one.
       </p>
       <p>Statements are:</p>
       <ul>
@@ -180,10 +179,9 @@ import Base from "../layouts/Base.astro";
           to whitespace does <strong>not</strong> apply here — <code class="inline">@[r, c]</code> sees
           the literal grid.</li>
         <li><code class="inline">@row(n)</code> — reads a whole settled row as a string. It evaluates
-          <em>n</em> to a row index and returns that row joined into one string, with every wall
-          (<code class="inline">#</code>) turned into a space and trailing whitespace trimmed (the same
-          "walls are geometry, not content" rule as <code class="inline">@[r, c]</code>). An
-          out-of-bounds row returns the empty string <code class="inline">""</code>.</li>
+          <em>n</em> to a row index and returns that row joined, with every wall
+          (<code class="inline">#</code>) turned to a space and trailing whitespace trimmed. An
+          out-of-bounds row returns <code class="inline">""</code>.</li>
         <li><code class="inline">num(x)</code> — coerce a value to a number. Errors on non-numeric input.</li>
       </ul>
       <p>
@@ -203,10 +201,10 @@ import Base from "../layouts/Base.astro";
     <div class="prose">
       <p>
         No conditionals, no loops, no functions, no imports, no comments. A row of all
-        <code class="inline">#</code>s tokenizes to nothing and is the closest thing to a blank line.
-        The <code class="inline">@overlay</code> directive is reserved for a future version. The
-        reference implementation is a tree-walking interpreter; execution semantics are defined
-        operationally by it.
+        <code class="inline">#</code>s tokenizes to nothing — the closest thing to a blank line. The
+        <code class="inline">@overlay</code> directive is reserved for a future version. The reference
+        implementation is a tree-walking interpreter; execution semantics are defined operationally by
+        it.
       </p>
     </div>
   </section>

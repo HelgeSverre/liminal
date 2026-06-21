@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy } from "svelte";
   import { parse, simulate, evaluate } from "liminal";
   import type { Frame } from "liminal";
   import Grid from "./Grid.svelte";
@@ -8,38 +8,66 @@
 
   let frames: Frame[] = $state([]);
   let index = $state(0);
-  let timer: ReturnType<typeof setInterval> | ReturnType<typeof setTimeout> | null = null;
+  let raf: number | null = null;
 
   const program = $derived(parse(source));
   const rows = $derived(Math.max(program.rows, 1));
   const cols = $derived(Math.max(program.cols, 1));
 
-  function loop() {
-    frames = [...simulate(program)];
-    index = 0;
-    if (timer) {
-      clearInterval(timer as ReturnType<typeof setInterval>);
-      clearTimeout(timer as ReturnType<typeof setTimeout>);
+  const STEP_MS = 240; // per-frame cadence while falling
+  const HOLD_MS = 1600; // pause on the settled grid before looping
+
+  function start() {
+    try {
+      frames = [...simulate(program)];
+    } catch {
+      frames = [];
     }
-    timer = setInterval(() => {
-      if (index < frames.length - 1) {
-        index++;
-      } else {
-        if (timer) clearInterval(timer as ReturnType<typeof setInterval>);
-        timer = setTimeout(() => loop(), 1600);
+    index = 0;
+    if (frames.length <= 1) return; // nothing to animate; show the (possibly single) frame
+
+    let last: number | null = null;
+    let acc = 0;
+    let holding = false;
+    const step = (now: number) => {
+      if (last === null) last = now;
+      const dt = Math.min(now - last, 250);
+      last = now;
+      acc += dt;
+      const delay = holding ? HOLD_MS : STEP_MS;
+      if (acc >= delay) {
+        acc = 0;
+        if (holding) {
+          holding = false;
+          index = 0;
+        } else if (index < frames.length - 1) {
+          index++;
+          if (index === frames.length - 1) holding = true;
+        }
       }
-    }, 260);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
   }
 
-  onMount(() => {
-    loop();
+  function stop() {
+    if (raf !== null) {
+      cancelAnimationFrame(raf);
+      raf = null;
+    }
+  }
+
+  // Re-seed the loop whenever the source prop changes (and once on mount).
+  // Effects only run in the browser, so requestAnimationFrame is safe here.
+  $effect(() => {
+    source;
+    stop();
+    start();
+    return stop;
   });
 
   onDestroy(() => {
-    if (timer) {
-      clearInterval(timer as ReturnType<typeof setInterval>);
-      clearTimeout(timer as ReturnType<typeof setTimeout>);
-    }
+    stop();
   });
 
   const frame = $derived(frames[index] ?? null);

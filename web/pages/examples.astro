@@ -17,7 +17,7 @@ const examples = [
   { title: "redact", blurb: "Five letters drop onto a wall pierced by narrow gaps. The wall acts as a censor — only the letter aligned with a gap reaches the floor. @[] reads it back. Prints 'got through: L'.", source: ex("redact.lim") },
   { title: "funnel", blurb: "Four letters fall onto a wall with a single gap. Only the one above the gap passes through to the floor below; the rest rest on the wall. @[] recovers the survivor. Prints 'fell through: B'.", source: ex("funnel.lim") },
   { title: "bounce", blurb: "A piece crosses a wind field that pushes it right, drifts, then crosses a second field that pushes it back left. It settles at its original column. @[] reads it. Prints 'bounced back to: X'.", source: ex("bounce.lim") },
-  { title: "tower", blurb: "Seven letters on seven rows all fall into column 0. Each piece rests on the one that settled before it, piling into a vertical stack. Because earlier source rows fall lowest, reading the column bottom-up recovers 'Liminal'. Prints 'tower: Liminal'.", source: ex("tower.lim") },
+  { title: "tower", blurb: "Seven letters on seven rows all fall into column 0 and pile into a stack. Earlier rows rest lowest, so reading the column bottom-up recovers 'Liminal'. Prints 'tower: Liminal'.", source: ex("tower.lim") },
   { title: "dropbox", blurb: "Four letters drop onto an alternating wall of pegs. Some are caught on top; others slip between pegs and settle deeper. A read from column 0 recovers the letter that was blocked. Prints 'left of gap: A'.", source: ex("dropbox.lim") },
   { title: "drift-cancel", blurb: "A drifting piece marches sideways until a wall blocks its diagonal step; the drift is cancelled and it falls straight down. @[2, 23] reads where it landed. Prints 'X stopped at col X'.", source: ex("drift-cancel.lim") },
 
@@ -29,7 +29,7 @@ const examples = [
   { title: "grid-letter", blurb: "Two @[r, c] references pluck letters straight out of the settled grid and concatenate them. The program reads its own surface. Prints 'hi'.", source: ex("grid-letter.lim") },
   { title: "spell", blurb: "Three @[r, c] lookups read letters out of the grid and concatenate them into a word. Prints 'cat'.", source: ex("spell.lim") },
   { title: "echo", blurb: "A single letter sits in the grid as data; @[0, 0] reads it back into a print. Prints 'echo:h'.", source: ex("echo.lim") },
-  { title: "caesar", blurb: "An entire print line drifts three columns right and lands flush above the floor, still parsing as one statement. @[1, 16] reads the first character of the shifted line itself. Prints 'shifted by 3, first char = p'.", source: ex("caesar.lim") },
+  { title: "caesar", blurb: "An entire print line drifts three columns right and still parses as one statement; @[1, 16] reads the first character of the shifted line itself. Prints 'shifted by 3, first char = p'.", source: ex("caesar.lim") },
   { title: "scoped", blurb: "<§drift=+N§>{…} shifts only what's inside the braces. The 'hi' string slides right while the let scaffolding around it stays put; the line still parses and runs. Prints 'hi'.", source: ex("scoped.lim") },
   { title: "hello", blurb: "A one-row program. There is nowhere to fall. The baseline: the bottom of the grid is a small expression language. Prints 'hello, liminal'.", source: ex("hello.lim") },
   { title: "rectangle", blurb: "Width times height — the smallest multi-step calculation, evaluated as the one settled row. Prints '15'.", source: ex("rectangle.lim") },

@@ -2,13 +2,40 @@
 import Base from "../layouts/Base.astro";
 import MiniDemo from "../components/MiniDemo.svelte";
 
+// Three statements written top-to-bottom; they fall, stack, and run bottom-up. Prints 42.
 const canonical = `let x = 6
 let y = 7
-print x*y`;
+print x*y
 
-const driftDemo = `<§drift=+1 §>print "drift"
 
-####################`;
+
+
+`;
+
+// Apparent noise across eight rows. Each column drops straight down and the floor
+// assembles into one statement. Prints "out of the noise".
+const scatter = `                     s
+p       u       e
+   n       o       o
+      "       t       e
+ r       t
+    t       f       i
+       o       h       "
+  i               n`;
+
+// A drift directive gives the whole line leftward velocity. It leans the entire
+// way down and still lands contiguous, so it still parses. Prints "the whole line leans".
+const driftDemo = `<§drift=-2 §>print "the whole line leans"
+
+
+
+
+
+
+
+
+
+`;
 ---
 
 <Base title="Liminal — a 2D programming language">
@@ -16,7 +43,7 @@ const driftDemo = `<§drift=+1 §>print "drift"
     <h1 class="hero">Liminal.</h1>
     <p class="lede">
       A programming language whose source code falls down. You write it; <em>gravity</em> sorts it
-      out. The program that runs is whatever lands.
+      out. Whatever lands is the program.
     </p>
     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px;">
       <a href="/play" style="border-bottom: none;">
@@ -35,24 +62,22 @@ const driftDemo = `<§drift=+1 §>print "drift"
     <h2>The grid is the source. The fall is the compile.</h2>
     <div class="prose">
       <p>
-        A Liminal source file is a rectangle. Inside it: walls
-        (<code class="inline">#</code>), wind markers
-        (<code class="inline">&gt;</code> and <code class="inline">&lt;</code>), pieces, and a great deal
-        of empty space.
+        A Liminal source file is a rectangle. Inside it: walls (<code class="inline">#</code>), wind
+        markers (<code class="inline">&gt;</code> and <code class="inline">&lt;</code>), pieces, and a
+        great deal of empty space.
       </p>
       <p>
-        Run a program and the pieces fall. Each row drops in lockstep, one tick at a time, and stacks:
-        a piece comes to rest on a wall, on the floor, or on top of whatever settled beneath it. Nothing
-        ghosts through; letters pile into columns.
+        Run it and the pieces fall. Each row drops in lockstep, one tick at a time, and stacks — a
+        piece settles on a wall, on the floor, or on whatever came to rest beneath it. Nothing ghosts
+        through. Letters pile into columns.
       </p>
       <p>
-        Once everything has come to rest the interpreter reads the grid from the bottom up. What you
-        wrote first lies lowest, so it runs first — source order is preserved by letting it sink. The
-        whole settled grid is the program, and every row shares one environment: a
-        <code class="inline">let</code> low on the grid is visible to a <code class="inline">print</code>
-        above it. Only rows that begin with <code class="inline">let</code> or
-        <code class="inline">print</code> run; every other non-empty row is inert data the grid simply
-        holds, there for <code class="inline">@[r, c]</code> to read.
+        When everything has settled, the interpreter reads the grid from the bottom up. What you wrote
+        first lies lowest, so it runs first: source order survives by sinking. The whole settled grid
+        is the program, and every row shares one environment — a <code class="inline">let</code> low on
+        the grid is visible to a <code class="inline">print</code> above it. Only rows that begin with
+        <code class="inline">let</code> or <code class="inline">print</code> run; every other non-empty
+        row is inert data the grid holds for <code class="inline">@[r, c]</code> to read.
       </p>
     </div>
     <div style="margin-top: 22px;">
@@ -63,7 +88,24 @@ const driftDemo = `<§drift=+1 §>print "drift"
   <hr class="rule" />
 
   <section>
-    <div class="section-mark">§02 — four forces</div>
+    <div class="section-mark">§02 — the fall is the compile</div>
+    <h2>Noise in. A program out.</h2>
+    <div class="prose">
+      <p>
+        Nothing below begins as code. Eight rows of letters scattered across their columns — each one
+        drops straight down, and the floor assembles into a single statement. The arrangement looks
+        like nothing; the landing reads as one line.
+      </p>
+    </div>
+    <div style="margin-top: 22px;">
+      <MiniDemo client:visible source={scatter} />
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section>
+    <div class="section-mark">§03 — four forces</div>
     <h2>Gravity, drift, wind, walls.</h2>
     <div class="prose">
       <p>
@@ -71,9 +113,9 @@ const driftDemo = `<§drift=+1 §>print "drift"
       </p>
       <p>
         <strong>Drift.</strong>
-        <code class="inline">{`<§drift=N §>`}</code> gives a span horizontal velocity of <em>N</em>
-        columns per tick. The piece keeps falling; it just leans on the way down. Drift dies only when a
-        wall blocks the diagonal step while the step straight down is still clear.
+        <code class="inline">{`<§drift=N §>`}</code> gives a span <em>N</em> columns of horizontal
+        velocity per tick. The piece keeps falling; it just leans on the way down. Drift dies only when
+        a wall blocks the diagonal step while the drop straight down is still clear.
       </p>
     </div>
     <div style="margin-top: 14px;">
@@ -81,19 +123,17 @@ const driftDemo = `<§drift=+1 §>print "drift"
     </div>
     <div class="prose" style="margin-top: 28px;">
       <p>
-        <strong>Wind.</strong> A matched run of <code class="inline">&gt;</code> (or
-        <code class="inline">&lt;</code>) opens a bracketed field across the row. A piece passing through
-        catches one tick of directional shove and then resumes its own affairs. Weather, briefly.
+        <strong>Wind.</strong> A length-matched run of <code class="inline">&gt;</code> (or
+        <code class="inline">&lt;</code>) opens a field across the row. A piece crossing it catches one
+        tick of directional shove, then resumes its own affairs. Weather, briefly.
       </p>
       <p>
-        <strong>Walls.</strong> The <code class="inline">#</code> character does not fall. It blocks
-        pieces from any direction, and the parser cannot see it. Scaffolding for a building the
-        compiler never sees.
+        <strong>Walls.</strong> The <code class="inline">#</code> does not fall. It blocks pieces from
+        any direction, and the parser cannot see it. Scaffolding for a building the compiler never sees.
       </p>
       <p>
-        There is also <code class="inline">@[r, c]</code>, which evaluates to whatever character is
-        sitting at row <em>r</em>, column <em>c</em> after the dust settles. The grid is addressable;
-        the program is its own data.
+        And <code class="inline">@[r, c]</code> evaluates to whatever character sits at row <em>r</em>,
+        column <em>c</em> once the dust settles. The grid is addressable; the program is its own data.
       </p>
     </div>
   </section>
@@ -101,7 +141,7 @@ const driftDemo = `<§drift=+1 §>print "drift"
   <hr class="rule" />
 
   <section>
-    <div class="section-mark">§03 — what is it for</div>
+    <div class="section-mark">§04 — what is it for</div>
     <h2>Mostly itself.</h2>
     <div class="prose">
       <p>
@@ -111,7 +151,7 @@ const driftDemo = `<§drift=+1 §>print "drift"
       <p>
         It is an argument, in working code, that source is a spatial artifact — that the column a
         character sits in is part of what it means, and execution order is a fact about geometry. Open
-        the <a href="/play">playground</a>, drop a few statements in, and watch them settle.
+        the <a href="/play">playground</a>, drop a few statements, and watch them settle.
       </p>
     </div>
   </section>

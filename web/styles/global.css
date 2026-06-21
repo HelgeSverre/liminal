@@ -440,6 +440,7 @@ pre.codeblock {
   background-size: 1ch 19.5px;
   background-position: 16px 14px;
   border: 1px solid var(--rule);
+  border-radius: 2px;
   padding: 14px 16px;
   margin: 0 0 18px;
   white-space: pre;

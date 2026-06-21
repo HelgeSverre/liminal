@@ -38,8 +38,8 @@
   let frames: Frame[] = $state([]);
   let frameIndex = $state(0);
   let playing = $state(false);
-  let speed = $state(6);
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let speed = $state(5);
+  let raf: number | null = null;
   let copied = $state(false);
   let rendering = $state(false);
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
@@ -48,8 +48,22 @@
   const rows = $derived(Math.max(program.rows, 1));
   const cols = $derived(Math.max(program.cols, 1));
 
+  // ms-per-frame as a function of the speed slider (1 = slow, 9 = fast).
+  function frameDelay(s: number): number {
+    return Math.max(45, 620 - s * 64);
+  }
+
   function computeFrames(): Frame[] {
-    return [...simulate(program)];
+    try {
+      return [...simulate(program)];
+    } catch {
+      return [];
+    }
+  }
+
+  function ensureFrames(): boolean {
+    if (frames.length === 0) frames = computeFrames();
+    return frames.length > 0;
   }
 
   function reset() {
@@ -59,37 +73,62 @@
   }
 
   function stepForward() {
-    if (frames.length === 0) frames = computeFrames();
+    stop();
+    if (!ensureFrames()) return;
     if (frameIndex < frames.length - 1) frameIndex++;
-    else stop();
   }
 
   function stepBack() {
+    stop();
     if (frameIndex > 0) frameIndex--;
   }
 
   function play() {
-    if (frames.length === 0) frames = computeFrames();
+    if (playing) return;
+    if (!ensureFrames()) return;
     if (frameIndex >= frames.length - 1) frameIndex = 0;
     playing = true;
-    const interval = Math.max(40, 700 - speed * 70);
-    timer = setInterval(() => {
-      if (frameIndex < frames.length - 1) frameIndex++;
-      else stop();
-    }, interval);
+
+    let last: number | null = null;
+    let acc = 0;
+    const step = (now: number) => {
+      if (!playing) return;
+      if (last === null) last = now;
+      // clamp dt so a backgrounded tab doesn't fast-forward on return
+      const dt = Math.min(now - last, 250);
+      last = now;
+      acc += dt;
+      const delay = frameDelay(speed);
+      while (acc >= delay) {
+        acc -= delay;
+        if (frameIndex < frames.length - 1) {
+          frameIndex++;
+        } else {
+          stop();
+          return;
+        }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
   }
 
   function stop() {
     playing = false;
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
+    if (raf !== null) {
+      cancelAnimationFrame(raf);
+      raf = null;
     }
   }
 
+  function togglePlay() {
+    if (playing) stop();
+    else play();
+  }
+
   function toFinal() {
-    if (frames.length === 0) frames = computeFrames();
     stop();
+    if (!ensureFrames()) return;
     frameIndex = frames.length - 1;
   }
 
@@ -138,11 +177,12 @@
 
   async function downloadGif() {
     if (playing || rendering) return;
+    if (typeof window === "undefined" || typeof document === "undefined") return;
     rendering = true;
     try {
       // yield so the disabled state paints before the (synchronous) render blocks
       await tick();
-      const allFrames = [...simulate(parse(source))];
+      const allFrames = computeFrames();
       if (allFrames.length === 0) return;
       const bytes = renderGif(allFrames, { scale: 10, msPerFrame: 80 });
       const blob = new Blob([new Uint8Array(bytes)], { type: "image/gif" });
@@ -220,17 +260,31 @@
     }
   }
 
+  // Load a shared program from the hash into the editor. Returns true if one
+  // was found and applied. Used on mount and on every 'hashchange'.
+  function applySharedFromHash(): boolean {
+    const shared = readSharedFromHash();
+    if (shared == null) return false;
+    if (shared === source) return true; // already showing it; don't reset state
+    stop();
+    source = shared;
+    currentName = "shared";
+    frames = [];
+    frameIndex = 0;
+    void resizeTextarea();
+    return true;
+  }
+
+  function handleHashChange() {
+    try {
+      applySharedFromHash();
+    } catch {}
+  }
+
   onMount(() => {
     try {
       // 1) a shared program in the URL hash wins over everything
-      const shared = readSharedFromHash();
-      if (shared != null) {
-        stop();
-        source = shared;
-        currentName = "shared";
-        frames = [];
-        frameIndex = 0;
-      } else {
+      if (!applySharedFromHash()) {
         // 2) otherwise honor ?example=name
         const params = new URLSearchParams(window.location.search);
         const wanted = params.get("example");
@@ -243,9 +297,11 @@
     void resizeTextarea();
     document.addEventListener("click", handleDocClick);
     document.addEventListener("keydown", handleEsc);
+    window.addEventListener("hashchange", handleHashChange);
     return () => {
       document.removeEventListener("click", handleDocClick);
       document.removeEventListener("keydown", handleEsc);
+      window.removeEventListener("hashchange", handleHashChange);
     };
   });
 
@@ -270,16 +326,6 @@
   onDestroy(() => {
     stop();
     if (copyTimer) clearTimeout(copyTimer);
-  });
-
-  $effect(() => {
-    speed;
-    untrack(() => {
-      if (playing) {
-        stop();
-        play();
-      }
-    });
   });
 </script>
 
@@ -384,22 +430,20 @@
       <ChevronLeft size={14} />
       <span>back</span>
     </button>
-    {#if playing}
-      <button class="btn-accent" onclick={stop} title="pause">
+    <button class="btn-accent" onclick={togglePlay} title={playing ? "pause" : "play"}>
+      {#if playing}
         <Pause size={14} />
         <span>pause</span>
-      </button>
-    {:else}
-      <button class="btn-accent" onclick={play} title="play">
+      {:else}
         <Play size={14} />
         <span>play</span>
-      </button>
-    {/if}
+      {/if}
+    </button>
     <button onclick={stepForward} disabled={frames.length > 0 && frameIndex >= frames.length - 1} title="step forward">
       <span>step</span>
       <ChevronRight size={14} />
     </button>
-    <button onclick={toFinal} title="settle">
+    <button onclick={toFinal} disabled={playing} title="settle">
       <span>settle</span>
       <ChevronsRight size={14} />
     </button>
