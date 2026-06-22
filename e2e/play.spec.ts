@@ -38,8 +38,8 @@ test.describe("playground (/play)", () => {
     await expect(page.getByRole("textbox").first()).toBeVisible({ timeout: 20_000 });
 
     // Open the examples dropdown and pick "tower". Each example is a button
-    // whose accessible name folds in the blurb + source, so match the card by
-    // its name label rather than an exact button name.
+    // whose accessible name folds in the blurb, so match the card by its name
+    // label rather than an exact button name.
     await page.getByRole("button", { name: "examples" }).click();
     const panel = page.getByRole("listbox");
     await expect(panel).toBeVisible();

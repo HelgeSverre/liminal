@@ -84,7 +84,7 @@
     <tbody>
       {#each cells as row, r (r)}
         <tr>
-          <td class="gutter">{r + 1}</td>
+          <td class="gutter">{r}</td>
           {#each row as cell, c (c)}
             <td
               class={`cell ${cell.kind}`}

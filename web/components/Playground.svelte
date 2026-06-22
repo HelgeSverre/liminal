@@ -371,7 +371,6 @@
                     {#if e.name === currentName}<span class="ex-card-now">current</span>{/if}
                   </div>
                   {#if e.blurb}<div class="ex-card-blurb">{e.blurb}</div>{/if}
-                  <pre class="ex-card-src">{e.source}</pre>
                 </button>
               {/each}
             </div>
@@ -580,15 +579,16 @@
     top: calc(100% + 6px);
     right: 0;
     z-index: 20;
-    width: min(640px, 95vw);
-    max-height: 460px;
+    width: 340px;
+    max-width: 95vw;
+    max-height: min(440px, 60vh);
     overflow-y: auto;
     background: var(--bg-alt);
     border: 1px solid var(--rule);
-    padding: 8px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     box-shadow: var(--shadow);
     animation: fade-in-up 140ms ease-out;
   }
@@ -637,22 +637,6 @@
     font-size: 12px;
     line-height: 1.45;
     color: var(--ink-2);
-  }
-  .ex-card-src {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    line-height: 1.4;
-    margin: 0;
-    padding: 6px 8px;
-    background: var(--bg-alt);
-    border: 1px solid var(--rule-soft);
-    color: var(--ink-3);
-    white-space: pre;
-    overflow: hidden;
-    max-height: 70px;
-  }
-  @media (max-width: 640px) {
-    .ex-panel { grid-template-columns: 1fr; }
   }
   .cols {
     display: grid;
